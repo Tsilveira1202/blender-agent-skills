@@ -1,0 +1,1870 @@
+{
+  "schema_version": "1.0.0",
+  "stages_catalog": {
+    "1": "Source Model Audit",
+    "2": "Geometry Prep & Cleanup",
+    "3": "Rigging & Skinning",
+    "4": "Deformation Validation",
+    "5": "Accessory Integration",
+    "6": "Animation & Temporal Validation",
+    "7": "Asset Optimization",
+    "8": "Independent QA Gate",
+    "9": "Export & Engine Validation"
+  },
+  "export_maturity_states": [
+    "PREPARED_FOR_EXPORT",
+    "EXPORTED",
+    "IMPORTED_IN_ENGINE",
+    "VALIDATED_IN_ENGINE"
+  ],
+  "asset_profiles": {
+    "pc_hero_character": {
+      "category": "character",
+      "description": "PC/Console player or hero character with rigged facial/finger articulation",
+      "polycount": {
+        "ideal_min": 30000,
+        "ideal_max": 100000,
+        "warn_max": 130000,
+        "blocker_max": 220000
+      },
+      "materials": {
+        "max_slots": 6,
+        "max_tex_res": 4096,
+        "max_vram_mb": 256.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 32,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": true,
+        "max_edge_weight_jump": 0.45,
+        "max_rigid_zone_bleed_pct": 1.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.92, 1.38],
+        "leg_upper_to_lower_ratio_range": [0.92, 1.35],
+        "max_tpose_arm_deviation_deg": 40.0,
+        "max_bone_outside_mesh_mm": 2.0
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.6,
+        "edge_stretch_major": 2.2,
+        "edge_stretch_blocker": 3.5,
+        "edge_compress_blocker": 0.2,
+        "max_edges_over_major": 25,
+        "max_rigid_strain_pct": 2.5,
+        "finger_mcp_abduction_max_deg": 28.0,
+        "finger_axial_twist_max_deg": 20.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.5,
+        "expected_contact_max_mm": 3.0,
+        "min_contact_coverage_pct": 35.0,
+        "max_contact_median_mm": 10.0,
+        "max_gap_mm": 25.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 5.0,
+        "foot_slide_tol_mm": 15.0,
+        "max_accessory_pos_drift_mm": 1.0,
+        "max_accessory_rot_drift_deg": 0.5,
+        "max_ang_vel_deg_per_frame": 45.0
+      },
+      "optimization": {
+        "require_lods": true,
+        "require_collision": false
+      }
+    },
+    "pc_standard_npc": {
+      "category": "character",
+      "description": "PC/Console standard gameplay NPC",
+      "polycount": {
+        "ideal_min": 15000,
+        "ideal_max": 45000,
+        "warn_max": 60000,
+        "blocker_max": 90000
+      },
+      "materials": {
+        "max_slots": 4,
+        "max_tex_res": 2048,
+        "max_vram_mb": 128.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 32,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": true,
+        "max_edge_weight_jump": 0.5,
+        "max_rigid_zone_bleed_pct": 2.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.9, 1.4],
+        "leg_upper_to_lower_ratio_range": [0.9, 1.4],
+        "max_tpose_arm_deviation_deg": 40.0,
+        "max_bone_outside_mesh_mm": 2.5
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.65,
+        "edge_stretch_major": 2.3,
+        "edge_stretch_blocker": 3.5,
+        "edge_compress_blocker": 0.2,
+        "max_edges_over_major": 35,
+        "max_rigid_strain_pct": 3.0,
+        "finger_mcp_abduction_max_deg": 30.0,
+        "finger_axial_twist_max_deg": 22.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.75,
+        "expected_contact_max_mm": 3.5,
+        "min_contact_coverage_pct": 30.0,
+        "max_contact_median_mm": 12.0,
+        "max_gap_mm": 25.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 5.0,
+        "foot_slide_tol_mm": 18.0,
+        "max_accessory_pos_drift_mm": 1.5,
+        "max_accessory_rot_drift_deg": 0.75,
+        "max_ang_vel_deg_per_frame": 45.0
+      },
+      "optimization": {
+        "require_lods": true,
+        "require_collision": false
+      }
+    },
+    "mobile_hero_character": {
+      "category": "character",
+      "description": "Mobile/Switch hero character with tight poly/texture/influence constraints",
+      "polycount": {
+        "ideal_min": 8000,
+        "ideal_max": 30000,
+        "warn_max": 38000,
+        "blocker_max": 50000
+      },
+      "materials": {
+        "max_slots": 2,
+        "max_tex_res": 2048,
+        "max_vram_mb": 48.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 16,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": true,
+        "max_edge_weight_jump": 0.5,
+        "max_rigid_zone_bleed_pct": 2.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.85, 1.45],
+        "leg_upper_to_lower_ratio_range": [0.85, 1.45],
+        "max_tpose_arm_deviation_deg": 40.0,
+        "max_bone_outside_mesh_mm": 2.5
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.7,
+        "edge_stretch_major": 2.4,
+        "edge_stretch_blocker": 3.5,
+        "edge_compress_blocker": 0.2,
+        "max_edges_over_major": 30,
+        "max_rigid_strain_pct": 3.0,
+        "finger_mcp_abduction_max_deg": 30.0,
+        "finger_axial_twist_max_deg": 22.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.75,
+        "expected_contact_max_mm": 3.5,
+        "min_contact_coverage_pct": 30.0,
+        "max_contact_median_mm": 12.0,
+        "max_gap_mm": 25.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 5.0,
+        "foot_slide_tol_mm": 20.0,
+        "max_accessory_pos_drift_mm": 1.5,
+        "max_accessory_rot_drift_deg": 1.0,
+        "max_ang_vel_deg_per_frame": 50.0
+      },
+      "optimization": {
+        "require_lods": true,
+        "require_collision": false
+      }
+    },
+    "stylized_character": {
+      "category": "character",
+      "description": "Stylized proportions (wider arm/leg ratios and exaggeration allowed)",
+      "polycount": {
+        "ideal_min": 15000,
+        "ideal_max": 70000,
+        "warn_max": 95000,
+        "blocker_max": 150000
+      },
+      "materials": {
+        "max_slots": 5,
+        "max_tex_res": 4096,
+        "max_vram_mb": 160.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 32,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": true,
+        "max_edge_weight_jump": 0.5,
+        "max_rigid_zone_bleed_pct": 1.5,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.65, 1.65],
+        "leg_upper_to_lower_ratio_range": [0.65, 1.65],
+        "max_tpose_arm_deviation_deg": 45.0,
+        "max_bone_outside_mesh_mm": 2.5
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.8,
+        "edge_stretch_major": 2.5,
+        "edge_stretch_blocker": 3.8,
+        "edge_compress_blocker": 0.18,
+        "max_edges_over_major": 35,
+        "max_rigid_strain_pct": 3.0,
+        "finger_mcp_abduction_max_deg": 32.0,
+        "finger_axial_twist_max_deg": 24.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.6,
+        "expected_contact_max_mm": 3.5,
+        "min_contact_coverage_pct": 35.0,
+        "max_contact_median_mm": 11.0,
+        "max_gap_mm": 25.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 5.0,
+        "foot_slide_tol_mm": 18.0,
+        "max_accessory_pos_drift_mm": 1.0,
+        "max_accessory_rot_drift_deg": 0.5,
+        "max_ang_vel_deg_per_frame": 55.0
+      },
+      "optimization": {
+        "require_lods": true,
+        "require_collision": false
+      }
+    },
+    "realistic_character": {
+      "category": "character",
+      "description": "High-fidelity realistic PC/Console character with strict anatomical limits",
+      "polycount": {
+        "ideal_min": 40000,
+        "ideal_max": 120000,
+        "warn_max": 160000,
+        "blocker_max": 260000
+      },
+      "materials": {
+        "max_slots": 8,
+        "max_tex_res": 4096,
+        "max_vram_mb": 384.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 24,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": true,
+        "max_edge_weight_jump": 0.4,
+        "max_rigid_zone_bleed_pct": 0.5,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.95, 1.32],
+        "leg_upper_to_lower_ratio_range": [0.95, 1.32],
+        "max_tpose_arm_deviation_deg": 38.0,
+        "max_bone_outside_mesh_mm": 1.5
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.5,
+        "edge_stretch_major": 2.0,
+        "edge_stretch_blocker": 3.2,
+        "edge_compress_blocker": 0.22,
+        "max_edges_over_major": 15,
+        "max_rigid_strain_pct": 1.5,
+        "finger_mcp_abduction_max_deg": 24.0,
+        "finger_axial_twist_max_deg": 18.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.4,
+        "expected_contact_max_mm": 2.5,
+        "min_contact_coverage_pct": 40.0,
+        "max_contact_median_mm": 9.0,
+        "max_gap_mm": 20.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 4.0,
+        "foot_slide_tol_mm": 12.0,
+        "max_accessory_pos_drift_mm": 0.75,
+        "max_accessory_rot_drift_deg": 0.4,
+        "max_ang_vel_deg_per_frame": 42.0
+      },
+      "optimization": {
+        "require_lods": true,
+        "require_collision": false
+      }
+    },
+    "hero_weapon_prop": {
+      "category": "prop_weapon",
+      "description": "First/Third-person hero weapon or detailed interactive prop",
+      "polycount": {
+        "ideal_min": 5000,
+        "ideal_max": 35000,
+        "warn_max": 50000,
+        "blocker_max": 85000
+      },
+      "materials": {
+        "max_slots": 3,
+        "max_tex_res": 4096,
+        "max_vram_mb": 160.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": true,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 1500,
+        "max_open_boundary_edges": 2500,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": false,
+        "max_edge_weight_jump": 1.0,
+        "max_rigid_zone_bleed_pct": 0.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.5, 2.0],
+        "leg_upper_to_lower_ratio_range": [0.5, 2.0],
+        "max_tpose_arm_deviation_deg": 180.0,
+        "max_bone_outside_mesh_mm": 10.0
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.2,
+        "edge_stretch_major": 1.5,
+        "edge_stretch_blocker": 2.0,
+        "edge_compress_blocker": 0.5,
+        "max_edges_over_major": 0,
+        "max_rigid_strain_pct": 0.5,
+        "finger_mcp_abduction_max_deg": 45.0,
+        "finger_axial_twist_max_deg": 45.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.5,
+        "expected_contact_max_mm": 3.0,
+        "min_contact_coverage_pct": 35.0,
+        "max_contact_median_mm": 10.0,
+        "max_gap_mm": 25.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 1000.0,
+        "foot_slide_tol_mm": 1000.0,
+        "max_accessory_pos_drift_mm": 0.5,
+        "max_accessory_rot_drift_deg": 0.25,
+        "max_ang_vel_deg_per_frame": 90.0
+      },
+      "optimization": {
+        "require_lods": true,
+        "require_collision": true
+      }
+    },
+    "standard_prop": {
+      "category": "prop",
+      "description": "Mid-distance interactive or scene prop",
+      "polycount": {
+        "ideal_min": 500,
+        "ideal_max": 15000,
+        "warn_max": 25000,
+        "blocker_max": 45000
+      },
+      "materials": {
+        "max_slots": 2,
+        "max_tex_res": 2048,
+        "max_vram_mb": 64.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": true,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 500,
+        "max_open_boundary_edges": 1500,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": false,
+        "max_edge_weight_jump": 1.0,
+        "max_rigid_zone_bleed_pct": 0.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.5, 2.0],
+        "leg_upper_to_lower_ratio_range": [0.5, 2.0],
+        "max_tpose_arm_deviation_deg": 180.0,
+        "max_bone_outside_mesh_mm": 10.0
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.5,
+        "edge_stretch_major": 2.0,
+        "edge_stretch_blocker": 3.0,
+        "edge_compress_blocker": 0.25,
+        "max_edges_over_major": 0,
+        "max_rigid_strain_pct": 1.0,
+        "finger_mcp_abduction_max_deg": 45.0,
+        "finger_axial_twist_max_deg": 45.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 1.0,
+        "expected_contact_max_mm": 4.0,
+        "min_contact_coverage_pct": 25.0,
+        "max_contact_median_mm": 15.0,
+        "max_gap_mm": 30.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 1000.0,
+        "foot_slide_tol_mm": 1000.0,
+        "max_accessory_pos_drift_mm": 1.0,
+        "max_accessory_rot_drift_deg": 0.5,
+        "max_ang_vel_deg_per_frame": 90.0
+      },
+      "optimization": {
+        "require_lods": false,
+        "require_collision": true
+      }
+    },
+    "environment_module": {
+      "category": "environment",
+      "description": "Modular architecture kit piece or environmental landmark",
+      "polycount": {
+        "ideal_min": 200,
+        "ideal_max": 20000,
+        "warn_max": 35000,
+        "blocker_max": 75000
+      },
+      "materials": {
+        "max_slots": 3,
+        "max_tex_res": 2048,
+        "max_vram_mb": 96.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": true,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 500,
+        "max_open_boundary_edges": 3000,
+        "duplicate_merge_mm": 0.2
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": false,
+        "max_edge_weight_jump": 1.0,
+        "max_rigid_zone_bleed_pct": 0.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.5, 2.0],
+        "leg_upper_to_lower_ratio_range": [0.5, 2.0],
+        "max_tpose_arm_deviation_deg": 180.0,
+        "max_bone_outside_mesh_mm": 10.0
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.5,
+        "edge_stretch_major": 2.0,
+        "edge_stretch_blocker": 3.0,
+        "edge_compress_blocker": 0.25,
+        "max_edges_over_major": 0,
+        "max_rigid_strain_pct": 1.0,
+        "finger_mcp_abduction_max_deg": 45.0,
+        "finger_axial_twist_max_deg": 45.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 1.0,
+        "expected_contact_max_mm": 5.0,
+        "min_contact_coverage_pct": 25.0,
+        "max_contact_median_mm": 15.0,
+        "max_gap_mm": 30.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 1000.0,
+        "foot_slide_tol_mm": 1000.0,
+        "max_accessory_pos_drift_mm": 1.0,
+        "max_accessory_rot_drift_deg": 0.5,
+        "max_ang_vel_deg_per_frame": 90.0
+      },
+      "optimization": {
+        "require_lods": true,
+        "require_collision": true
+      }
+    },
+    "cinematic_hero": {
+      "category": "cinematic",
+      "description": "High-detail offline render or cutscene hero asset",
+      "polycount": {
+        "ideal_min": 50000,
+        "ideal_max": 350000,
+        "warn_max": 500000,
+        "blocker_max": 1000000
+      },
+      "materials": {
+        "max_slots": 16,
+        "max_tex_res": 4096,
+        "max_vram_mb": 1024.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 64,
+        "duplicate_merge_mm": 0.05
+      },
+      "rigging": {
+        "max_influences": 8,
+        "require_ik_controls": true,
+        "max_edge_weight_jump": 0.35,
+        "max_rigid_zone_bleed_pct": 0.5,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.9, 1.38],
+        "leg_upper_to_lower_ratio_range": [0.9, 1.38],
+        "max_tpose_arm_deviation_deg": 45.0,
+        "max_bone_outside_mesh_mm": 1.5
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.5,
+        "edge_stretch_major": 2.0,
+        "edge_stretch_blocker": 3.0,
+        "edge_compress_blocker": 0.25,
+        "max_edges_over_major": 15,
+        "max_rigid_strain_pct": 1.5,
+        "finger_mcp_abduction_max_deg": 25.0,
+        "finger_axial_twist_max_deg": 18.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.35,
+        "expected_contact_max_mm": 2.5,
+        "min_contact_coverage_pct": 40.0,
+        "max_contact_median_mm": 8.0,
+        "max_gap_mm": 20.0
+      },
+      "animation": {
+        "full_eval_max_frames": 240,
+        "foot_sink_tol_mm": 3.0,
+        "foot_slide_tol_mm": 10.0,
+        "max_accessory_pos_drift_mm": 0.5,
+        "max_accessory_rot_drift_deg": 0.25,
+        "max_ang_vel_deg_per_frame": 42.0
+      },
+      "optimization": {
+        "require_lods": false,
+        "require_collision": false
+      }
+    },
+    "roblox_hero_character": {
+      "category": "character",
+      "description": "Roblox Experience skinned hero/player character with AnimationController or R15 Animator",
+      "polycount": {
+        "ideal_min": 3000,
+        "ideal_max": 15000,
+        "warn_max": 18000,
+        "blocker_max": 20000
+      },
+      "materials": {
+        "max_slots": 1,
+        "max_tex_res": 2048,
+        "max_vram_mb": 64.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 16,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": true,
+        "max_edge_weight_jump": 0.45,
+        "max_rigid_zone_bleed_pct": 1.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.8, 1.45],
+        "leg_upper_to_lower_ratio_range": [0.8, 1.45],
+        "max_tpose_arm_deviation_deg": 45.0,
+        "max_bone_outside_mesh_mm": 2.0
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.65,
+        "edge_stretch_major": 2.25,
+        "edge_stretch_blocker": 3.5,
+        "edge_compress_blocker": 0.2,
+        "max_edges_over_major": 25,
+        "max_rigid_strain_pct": 2.5,
+        "finger_mcp_abduction_max_deg": 30.0,
+        "finger_axial_twist_max_deg": 22.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.5,
+        "expected_contact_max_mm": 3.0,
+        "min_contact_coverage_pct": 35.0,
+        "max_contact_median_mm": 10.0,
+        "max_gap_mm": 25.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 5.0,
+        "foot_slide_tol_mm": 15.0,
+        "max_accessory_pos_drift_mm": 1.5,
+        "max_accessory_rot_drift_deg": 0.75,
+        "max_ang_vel_deg_per_frame": 45.0
+      },
+      "optimization": {
+        "require_lods": false,
+        "studio_lod_mode": "RenderFidelity_Automatic",
+        "require_collision": false
+      },
+      "platform_hard_limits": {
+        "engine": "roblox",
+        "marketplace_mode": false,
+        "stud_to_meter": 0.28,
+        "max_tris_per_meshpart": 20000,
+        "max_verts_per_meshpart": 65535,
+        "min_meshpart_visual_size_studs": 0.001,
+        "min_meshpart_physics_size_studs": 0.05,
+        "max_meshpart_size_studs": 2048.0,
+        "max_materials_per_meshpart": 1,
+        "require_uv_in_0_1": true,
+        "require_baked_pbr": true,
+        "forbid_root_bone_weights": true,
+        "max_bone_influences": 4,
+        "max_tex_res_hard": 4096,
+        "recommended_tex_res_surface_appearance": 1024,
+        "require_r15_marketplace_parts": false
+      }
+    },
+    "roblox_npc_character": {
+      "category": "character",
+      "description": "Roblox Experience standard gameplay NPC balanced for mobile and PC performance",
+      "polycount": {
+        "ideal_min": 1500,
+        "ideal_max": 8000,
+        "warn_max": 12000,
+        "blocker_max": 20000
+      },
+      "materials": {
+        "max_slots": 1,
+        "max_tex_res": 1024,
+        "max_vram_mb": 32.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 16,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": false,
+        "max_edge_weight_jump": 0.5,
+        "max_rigid_zone_bleed_pct": 1.5,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.75, 1.5],
+        "leg_upper_to_lower_ratio_range": [0.75, 1.5],
+        "max_tpose_arm_deviation_deg": 45.0,
+        "max_bone_outside_mesh_mm": 3.0
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.75,
+        "edge_stretch_major": 2.4,
+        "edge_stretch_blocker": 3.5,
+        "edge_compress_blocker": 0.2,
+        "max_edges_over_major": 35,
+        "max_rigid_strain_pct": 3.0,
+        "finger_mcp_abduction_max_deg": 32.0,
+        "finger_axial_twist_max_deg": 24.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.75,
+        "expected_contact_max_mm": 4.0,
+        "min_contact_coverage_pct": 30.0,
+        "max_contact_median_mm": 12.0,
+        "max_gap_mm": 30.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 6.0,
+        "foot_slide_tol_mm": 18.0,
+        "max_accessory_pos_drift_mm": 2.0,
+        "max_accessory_rot_drift_deg": 1.0,
+        "max_ang_vel_deg_per_frame": 50.0
+      },
+      "optimization": {
+        "require_lods": false,
+        "studio_lod_mode": "RenderFidelity_Automatic",
+        "require_collision": false
+      },
+      "platform_hard_limits": {
+        "engine": "roblox",
+        "marketplace_mode": false,
+        "stud_to_meter": 0.28,
+        "max_tris_per_meshpart": 20000,
+        "max_verts_per_meshpart": 65535,
+        "min_meshpart_visual_size_studs": 0.001,
+        "min_meshpart_physics_size_studs": 0.05,
+        "max_meshpart_size_studs": 2048.0,
+        "max_materials_per_meshpart": 1,
+        "require_uv_in_0_1": true,
+        "require_baked_pbr": true,
+        "forbid_root_bone_weights": true,
+        "max_bone_influences": 4,
+        "max_tex_res_hard": 4096,
+        "recommended_tex_res_surface_appearance": 1024,
+        "require_r15_marketplace_parts": false
+      }
+    },
+    "roblox_custom_rig_character": {
+      "category": "character",
+      "description": "Roblox Experience non-R15 custom rig (creature, mech, stylized character driven by AnimationController)",
+      "polycount": {
+        "ideal_min": 2000,
+        "ideal_max": 16000,
+        "warn_max": 18500,
+        "blocker_max": 20000
+      },
+      "materials": {
+        "max_slots": 1,
+        "max_tex_res": 1024,
+        "max_vram_mb": 64.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 24,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": true,
+        "max_edge_weight_jump": 0.45,
+        "max_rigid_zone_bleed_pct": 1.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.4, 2.5],
+        "leg_upper_to_lower_ratio_range": [0.4, 2.5],
+        "max_tpose_arm_deviation_deg": 75.0,
+        "max_bone_outside_mesh_mm": 2.5
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.7,
+        "edge_stretch_major": 2.3,
+        "edge_stretch_blocker": 3.5,
+        "edge_compress_blocker": 0.2,
+        "max_edges_over_major": 30,
+        "max_rigid_strain_pct": 2.5,
+        "finger_mcp_abduction_max_deg": 35.0,
+        "finger_axial_twist_max_deg": 25.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.5,
+        "expected_contact_max_mm": 3.5,
+        "min_contact_coverage_pct": 30.0,
+        "max_contact_median_mm": 10.0,
+        "max_gap_mm": 25.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 5.0,
+        "foot_slide_tol_mm": 15.0,
+        "max_accessory_pos_drift_mm": 1.5,
+        "max_accessory_rot_drift_deg": 0.75,
+        "max_ang_vel_deg_per_frame": 48.0
+      },
+      "optimization": {
+        "require_lods": false,
+        "studio_lod_mode": "RenderFidelity_Automatic",
+        "require_collision": false
+      },
+      "platform_hard_limits": {
+        "engine": "roblox",
+        "marketplace_mode": false,
+        "stud_to_meter": 0.28,
+        "max_tris_per_meshpart": 20000,
+        "max_verts_per_meshpart": 65535,
+        "min_meshpart_visual_size_studs": 0.001,
+        "min_meshpart_physics_size_studs": 0.05,
+        "max_meshpart_size_studs": 2048.0,
+        "max_materials_per_meshpart": 1,
+        "require_uv_in_0_1": true,
+        "require_baked_pbr": true,
+        "forbid_root_bone_weights": true,
+        "max_bone_influences": 4,
+        "max_tex_res_hard": 4096,
+        "recommended_tex_res_surface_appearance": 1024,
+        "require_r15_marketplace_parts": false
+      }
+    },
+    "roblox_r15_avatar_marketplace": {
+      "category": "character",
+      "description": "Roblox Marketplace R15 Avatar bundle enforcing strict 10,742 total and per-region triangle caps",
+      "polycount": {
+        "ideal_min": 2000,
+        "ideal_max": 9000,
+        "warn_max": 10500,
+        "blocker_max": 10742
+      },
+      "materials": {
+        "max_slots": 1,
+        "max_tex_res": 1024,
+        "max_vram_mb": 48.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 0,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": false,
+        "max_edge_weight_jump": 0.45,
+        "max_rigid_zone_bleed_pct": 1.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.8, 1.45],
+        "leg_upper_to_lower_ratio_range": [0.8, 1.45],
+        "max_tpose_arm_deviation_deg": 35.0,
+        "max_bone_outside_mesh_mm": 2.0
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.6,
+        "edge_stretch_major": 2.2,
+        "edge_stretch_blocker": 3.5,
+        "edge_compress_blocker": 0.2,
+        "max_edges_over_major": 20,
+        "max_rigid_strain_pct": 2.0,
+        "finger_mcp_abduction_max_deg": 28.0,
+        "finger_axial_twist_max_deg": 20.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.5,
+        "expected_contact_max_mm": 3.0,
+        "min_contact_coverage_pct": 35.0,
+        "max_contact_median_mm": 8.0,
+        "max_gap_mm": 20.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 5.0,
+        "foot_slide_tol_mm": 15.0,
+        "max_accessory_pos_drift_mm": 1.0,
+        "max_accessory_rot_drift_deg": 0.5,
+        "max_ang_vel_deg_per_frame": 45.0
+      },
+      "optimization": {
+        "require_lods": false,
+        "studio_lod_mode": "RenderFidelity_Automatic",
+        "require_collision": false
+      },
+      "platform_hard_limits": {
+        "engine": "roblox",
+        "marketplace_mode": true,
+        "stud_to_meter": 0.28,
+        "max_tris_per_meshpart": 4000,
+        "max_verts_per_meshpart": 65535,
+        "marketplace_total_max_tris": 10742,
+        "r15_part_max_tris": {
+          "DynamicHead": 4000,
+          "Torso": 1750,
+          "LeftArm": 1248,
+          "RightArm": 1248,
+          "LeftLeg": 1248,
+          "RightLeg": 1248
+        },
+        "min_meshpart_visual_size_studs": 0.001,
+        "min_meshpart_physics_size_studs": 0.05,
+        "max_meshpart_size_studs": 2048.0,
+        "max_materials_per_meshpart": 1,
+        "require_uv_in_0_1": true,
+        "require_baked_pbr": true,
+        "forbid_root_bone_weights": true,
+        "max_bone_influences": 4,
+        "max_tex_res_hard": 2048,
+        "recommended_tex_res_surface_appearance": 1024,
+        "require_watertight_marketplace": true,
+        "require_r15_marketplace_parts": true,
+        "max_facial_bones_recommended": 50
+      }
+    },
+    "roblox_rigid_accessory_experience": {
+      "category": "accessory",
+      "description": "Roblox Experience rigid accessory (helmet, armor plate, pack) attached via Attachment or Motor6D",
+      "polycount": {
+        "ideal_min": 300,
+        "ideal_max": 4000,
+        "warn_max": 8000,
+        "blocker_max": 20000
+      },
+      "materials": {
+        "max_slots": 1,
+        "max_tex_res": 1024,
+        "max_vram_mb": 32.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 8,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": false,
+        "max_edge_weight_jump": 0.45,
+        "max_rigid_zone_bleed_pct": 1.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.7, 1.6],
+        "leg_upper_to_lower_ratio_range": [0.7, 1.6],
+        "max_tpose_arm_deviation_deg": 60.0,
+        "max_bone_outside_mesh_mm": 5.0
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.6,
+        "edge_stretch_major": 2.2,
+        "edge_stretch_blocker": 3.5,
+        "edge_compress_blocker": 0.2,
+        "max_edges_over_major": 25,
+        "max_rigid_strain_pct": 1.0,
+        "finger_mcp_abduction_max_deg": 30.0,
+        "finger_axial_twist_max_deg": 20.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.5,
+        "expected_contact_max_mm": 3.0,
+        "min_contact_coverage_pct": 35.0,
+        "max_contact_median_mm": 10.0,
+        "max_gap_mm": 25.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 5.0,
+        "foot_slide_tol_mm": 15.0,
+        "max_accessory_pos_drift_mm": 1.0,
+        "max_accessory_rot_drift_deg": 0.5,
+        "max_ang_vel_deg_per_frame": 45.0
+      },
+      "optimization": {
+        "require_lods": false,
+        "studio_lod_mode": "RenderFidelity_Automatic",
+        "require_collision": false
+      },
+      "platform_hard_limits": {
+        "engine": "roblox",
+        "marketplace_mode": false,
+        "stud_to_meter": 0.28,
+        "max_tris_per_meshpart": 20000,
+        "max_verts_per_meshpart": 65535,
+        "min_meshpart_visual_size_studs": 0.001,
+        "min_meshpart_physics_size_studs": 0.05,
+        "max_meshpart_size_studs": 2048.0,
+        "max_materials_per_meshpart": 1,
+        "require_uv_in_0_1": true,
+        "require_baked_pbr": true,
+        "forbid_root_bone_weights": true,
+        "max_bone_influences": 4,
+        "max_tex_res_hard": 4096,
+        "recommended_tex_res_surface_appearance": 1024,
+        "require_r15_marketplace_parts": false
+      }
+    },
+    "roblox_rigid_accessory_marketplace": {
+      "category": "accessory",
+      "description": "Roblox Marketplace rigid accessory enforcing 4,000 tri limit, watertight mesh, 2048 texture cap, and _Att anchor",
+      "polycount": {
+        "ideal_min": 200,
+        "ideal_max": 3200,
+        "warn_max": 3800,
+        "blocker_max": 4000
+      },
+      "materials": {
+        "max_slots": 1,
+        "max_tex_res": 1024,
+        "max_vram_mb": 16.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 0,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": false,
+        "max_edge_weight_jump": 0.45,
+        "max_rigid_zone_bleed_pct": 1.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.7, 1.6],
+        "leg_upper_to_lower_ratio_range": [0.7, 1.6],
+        "max_tpose_arm_deviation_deg": 60.0,
+        "max_bone_outside_mesh_mm": 5.0
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.6,
+        "edge_stretch_major": 2.2,
+        "edge_stretch_blocker": 3.5,
+        "edge_compress_blocker": 0.2,
+        "max_edges_over_major": 25,
+        "max_rigid_strain_pct": 1.0,
+        "finger_mcp_abduction_max_deg": 30.0,
+        "finger_axial_twist_max_deg": 20.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.5,
+        "expected_contact_max_mm": 3.0,
+        "min_contact_coverage_pct": 40.0,
+        "max_contact_median_mm": 8.0,
+        "max_gap_mm": 20.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 5.0,
+        "foot_slide_tol_mm": 15.0,
+        "max_accessory_pos_drift_mm": 1.0,
+        "max_accessory_rot_drift_deg": 0.5,
+        "max_ang_vel_deg_per_frame": 45.0
+      },
+      "optimization": {
+        "require_lods": false,
+        "studio_lod_mode": "RenderFidelity_Automatic",
+        "require_collision": false
+      },
+      "platform_hard_limits": {
+        "engine": "roblox",
+        "marketplace_mode": true,
+        "stud_to_meter": 0.28,
+        "max_tris_per_meshpart": 4000,
+        "max_verts_per_meshpart": 65535,
+        "marketplace_total_max_tris": 4000,
+        "min_meshpart_visual_size_studs": 0.001,
+        "min_meshpart_physics_size_studs": 0.05,
+        "max_meshpart_size_studs": 2048.0,
+        "max_materials_per_meshpart": 1,
+        "require_uv_in_0_1": true,
+        "require_baked_pbr": true,
+        "forbid_root_bone_weights": true,
+        "max_bone_influences": 4,
+        "max_tex_res_hard": 2048,
+        "recommended_tex_res_surface_appearance": 1024,
+        "require_watertight_marketplace": true,
+        "require_attachment_object": true,
+        "require_r15_marketplace_parts": false
+      }
+    },
+    "roblox_deformable_accessory_experience": {
+      "category": "accessory",
+      "description": "Roblox Experience skinned wearable gear (vest, cloak, belt, pauldrons) weighted to target rig",
+      "polycount": {
+        "ideal_min": 500,
+        "ideal_max": 6000,
+        "warn_max": 12000,
+        "blocker_max": 20000
+      },
+      "materials": {
+        "max_slots": 1,
+        "max_tex_res": 1024,
+        "max_vram_mb": 32.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 24,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": false,
+        "max_edge_weight_jump": 0.45,
+        "max_rigid_zone_bleed_pct": 1.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.7, 1.6],
+        "leg_upper_to_lower_ratio_range": [0.7, 1.6],
+        "max_tpose_arm_deviation_deg": 60.0,
+        "max_bone_outside_mesh_mm": 3.0
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.65,
+        "edge_stretch_major": 2.25,
+        "edge_stretch_blocker": 3.5,
+        "edge_compress_blocker": 0.2,
+        "max_edges_over_major": 25,
+        "max_rigid_strain_pct": 2.0,
+        "finger_mcp_abduction_max_deg": 30.0,
+        "finger_axial_twist_max_deg": 20.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.5,
+        "expected_contact_max_mm": 3.5,
+        "min_contact_coverage_pct": 35.0,
+        "max_contact_median_mm": 10.0,
+        "max_gap_mm": 25.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 5.0,
+        "foot_slide_tol_mm": 15.0,
+        "max_accessory_pos_drift_mm": 1.5,
+        "max_accessory_rot_drift_deg": 0.75,
+        "max_ang_vel_deg_per_frame": 45.0
+      },
+      "optimization": {
+        "require_lods": false,
+        "studio_lod_mode": "RenderFidelity_Automatic",
+        "require_collision": false
+      },
+      "platform_hard_limits": {
+        "engine": "roblox",
+        "marketplace_mode": false,
+        "stud_to_meter": 0.28,
+        "max_tris_per_meshpart": 20000,
+        "max_verts_per_meshpart": 65535,
+        "min_meshpart_visual_size_studs": 0.001,
+        "min_meshpart_physics_size_studs": 0.05,
+        "max_meshpart_size_studs": 2048.0,
+        "max_materials_per_meshpart": 1,
+        "require_uv_in_0_1": true,
+        "require_baked_pbr": true,
+        "forbid_root_bone_weights": true,
+        "max_bone_influences": 4,
+        "max_tex_res_hard": 4096,
+        "recommended_tex_res_surface_appearance": 1024,
+        "require_r15_marketplace_parts": false
+      }
+    },
+    "roblox_layered_clothing_marketplace": {
+      "category": "clothing",
+      "description": "Roblox Marketplace Layered Clothing requiring 4,000 tri limit, _InnerCage + _OuterCage pair, and 2048 texture cap",
+      "polycount": {
+        "ideal_min": 400,
+        "ideal_max": 3500,
+        "warn_max": 3850,
+        "blocker_max": 4000
+      },
+      "materials": {
+        "max_slots": 1,
+        "max_tex_res": 1024,
+        "max_vram_mb": 24.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 12,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": false,
+        "max_edge_weight_jump": 0.45,
+        "max_rigid_zone_bleed_pct": 1.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.8, 1.45],
+        "leg_upper_to_lower_ratio_range": [0.8, 1.45],
+        "max_tpose_arm_deviation_deg": 40.0,
+        "max_bone_outside_mesh_mm": 2.5
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.6,
+        "edge_stretch_major": 2.2,
+        "edge_stretch_blocker": 3.5,
+        "edge_compress_blocker": 0.2,
+        "max_edges_over_major": 25,
+        "max_rigid_strain_pct": 2.0,
+        "finger_mcp_abduction_max_deg": 28.0,
+        "finger_axial_twist_max_deg": 20.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.5,
+        "expected_contact_max_mm": 3.5,
+        "min_contact_coverage_pct": 35.0,
+        "max_contact_median_mm": 10.0,
+        "max_gap_mm": 25.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 5.0,
+        "foot_slide_tol_mm": 15.0,
+        "max_accessory_pos_drift_mm": 1.0,
+        "max_accessory_rot_drift_deg": 0.5,
+        "max_ang_vel_deg_per_frame": 45.0
+      },
+      "optimization": {
+        "require_lods": false,
+        "studio_lod_mode": "RenderFidelity_Automatic",
+        "require_collision": false
+      },
+      "platform_hard_limits": {
+        "engine": "roblox",
+        "marketplace_mode": true,
+        "stud_to_meter": 0.28,
+        "max_tris_per_meshpart": 4000,
+        "max_verts_per_meshpart": 65535,
+        "marketplace_total_max_tris": 4000,
+        "min_meshpart_visual_size_studs": 0.001,
+        "min_meshpart_physics_size_studs": 0.05,
+        "max_meshpart_size_studs": 2048.0,
+        "max_materials_per_meshpart": 1,
+        "require_uv_in_0_1": true,
+        "require_baked_pbr": true,
+        "forbid_root_bone_weights": true,
+        "max_bone_influences": 4,
+        "max_tex_res_hard": 2048,
+        "recommended_tex_res_surface_appearance": 1024,
+        "require_cage_pair": true,
+        "require_watertight_marketplace": false,
+        "require_r15_marketplace_parts": false
+      }
+    },
+    "roblox_interactive_equipment": {
+      "category": "prop",
+      "description": "Roblox Experience held weapon, tool, or interactive equipment snapped via grip Attachment/Motor6D",
+      "polycount": {
+        "ideal_min": 500,
+        "ideal_max": 6000,
+        "warn_max": 12000,
+        "blocker_max": 20000
+      },
+      "materials": {
+        "max_slots": 1,
+        "max_tex_res": 1024,
+        "max_vram_mb": 32.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 12,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": false,
+        "max_edge_weight_jump": 0.5,
+        "max_rigid_zone_bleed_pct": 1.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.7, 1.6],
+        "leg_upper_to_lower_ratio_range": [0.7, 1.6],
+        "max_tpose_arm_deviation_deg": 45.0,
+        "max_bone_outside_mesh_mm": 5.0
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.6,
+        "edge_stretch_major": 2.2,
+        "edge_stretch_blocker": 3.5,
+        "edge_compress_blocker": 0.2,
+        "max_edges_over_major": 25,
+        "max_rigid_strain_pct": 1.0,
+        "finger_mcp_abduction_max_deg": 28.0,
+        "finger_axial_twist_max_deg": 20.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.5,
+        "expected_contact_max_mm": 3.0,
+        "min_contact_coverage_pct": 35.0,
+        "max_contact_median_mm": 9.0,
+        "max_gap_mm": 22.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 5.0,
+        "foot_slide_tol_mm": 15.0,
+        "max_accessory_pos_drift_mm": 1.0,
+        "max_accessory_rot_drift_deg": 0.5,
+        "max_ang_vel_deg_per_frame": 45.0
+      },
+      "optimization": {
+        "require_lods": false,
+        "studio_lod_mode": "RenderFidelity_Automatic",
+        "require_collision": false
+      },
+      "platform_hard_limits": {
+        "engine": "roblox",
+        "marketplace_mode": false,
+        "stud_to_meter": 0.28,
+        "max_tris_per_meshpart": 20000,
+        "max_verts_per_meshpart": 65535,
+        "min_meshpart_visual_size_studs": 0.001,
+        "min_meshpart_physics_size_studs": 0.05,
+        "max_meshpart_size_studs": 2048.0,
+        "max_materials_per_meshpart": 1,
+        "require_uv_in_0_1": true,
+        "require_baked_pbr": true,
+        "forbid_root_bone_weights": true,
+        "max_bone_influences": 4,
+        "max_tex_res_hard": 4096,
+        "recommended_tex_res_surface_appearance": 1024,
+        "require_r15_marketplace_parts": false
+      }
+    },
+    "roblox_scenery_prop": {
+      "category": "prop",
+      "description": "Roblox Experience static scenery prop or set dressing element",
+      "polycount": {
+        "ideal_min": 100,
+        "ideal_max": 4000,
+        "warn_max": 10000,
+        "blocker_max": 20000
+      },
+      "materials": {
+        "max_slots": 1,
+        "max_tex_res": 1024,
+        "max_vram_mb": 32.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 16,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": false,
+        "max_edge_weight_jump": 0.5,
+        "max_rigid_zone_bleed_pct": 1.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.7, 1.6],
+        "leg_upper_to_lower_ratio_range": [0.7, 1.6],
+        "max_tpose_arm_deviation_deg": 45.0,
+        "max_bone_outside_mesh_mm": 5.0
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.6,
+        "edge_stretch_major": 2.2,
+        "edge_stretch_blocker": 3.5,
+        "edge_compress_blocker": 0.2,
+        "max_edges_over_major": 25,
+        "max_rigid_strain_pct": 2.0,
+        "finger_mcp_abduction_max_deg": 28.0,
+        "finger_axial_twist_max_deg": 20.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.5,
+        "expected_contact_max_mm": 3.0,
+        "min_contact_coverage_pct": 35.0,
+        "max_contact_median_mm": 10.0,
+        "max_gap_mm": 25.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 5.0,
+        "foot_slide_tol_mm": 15.0,
+        "max_accessory_pos_drift_mm": 1.0,
+        "max_accessory_rot_drift_deg": 0.5,
+        "max_ang_vel_deg_per_frame": 45.0
+      },
+      "optimization": {
+        "require_lods": false,
+        "studio_lod_mode": "RenderFidelity_Automatic",
+        "require_collision": false
+      },
+      "platform_hard_limits": {
+        "engine": "roblox",
+        "marketplace_mode": false,
+        "stud_to_meter": 0.28,
+        "max_tris_per_meshpart": 20000,
+        "max_verts_per_meshpart": 65535,
+        "min_meshpart_visual_size_studs": 0.001,
+        "min_meshpart_physics_size_studs": 0.05,
+        "max_meshpart_size_studs": 2048.0,
+        "max_materials_per_meshpart": 1,
+        "require_uv_in_0_1": true,
+        "require_baked_pbr": true,
+        "forbid_root_bone_weights": true,
+        "max_bone_influences": 4,
+        "max_tex_res_hard": 4096,
+        "recommended_tex_res_surface_appearance": 1024,
+        "require_r15_marketplace_parts": false
+      }
+    },
+    "roblox_modular_environment": {
+      "category": "environment",
+      "description": "Roblox Experience modular architectural/world kit using trim sheets or single-material MeshParts",
+      "polycount": {
+        "ideal_min": 100,
+        "ideal_max": 12000,
+        "warn_max": 18000,
+        "blocker_max": 20000
+      },
+      "materials": {
+        "max_slots": 1,
+        "max_tex_res": 1024,
+        "max_vram_mb": 64.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 32,
+        "duplicate_merge_mm": 0.5
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": false,
+        "max_edge_weight_jump": 0.5,
+        "max_rigid_zone_bleed_pct": 1.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.7, 1.6],
+        "leg_upper_to_lower_ratio_range": [0.7, 1.6],
+        "max_tpose_arm_deviation_deg": 45.0,
+        "max_bone_outside_mesh_mm": 5.0
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.6,
+        "edge_stretch_major": 2.2,
+        "edge_stretch_blocker": 3.5,
+        "edge_compress_blocker": 0.2,
+        "max_edges_over_major": 25,
+        "max_rigid_strain_pct": 2.0,
+        "finger_mcp_abduction_max_deg": 28.0,
+        "finger_axial_twist_max_deg": 20.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.5,
+        "expected_contact_max_mm": 5.0,
+        "min_contact_coverage_pct": 30.0,
+        "max_contact_median_mm": 15.0,
+        "max_gap_mm": 30.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 5.0,
+        "foot_slide_tol_mm": 15.0,
+        "max_accessory_pos_drift_mm": 1.0,
+        "max_accessory_rot_drift_deg": 0.5,
+        "max_ang_vel_deg_per_frame": 45.0
+      },
+      "optimization": {
+        "require_lods": false,
+        "studio_lod_mode": "RenderFidelity_Automatic",
+        "require_collision": false
+      },
+      "platform_hard_limits": {
+        "engine": "roblox",
+        "marketplace_mode": false,
+        "stud_to_meter": 0.28,
+        "max_tris_per_meshpart": 20000,
+        "max_verts_per_meshpart": 65535,
+        "min_meshpart_visual_size_studs": 0.001,
+        "min_meshpart_physics_size_studs": 0.05,
+        "max_meshpart_size_studs": 2048.0,
+        "max_materials_per_meshpart": 1,
+        "require_uv_in_0_1": true,
+        "require_baked_pbr": true,
+        "forbid_root_bone_weights": true,
+        "max_bone_influences": 4,
+        "max_tex_res_hard": 4096,
+        "recommended_tex_res_surface_appearance": 1024,
+        "require_r15_marketplace_parts": false
+      }
+    },
+    "roblox_mobile_experience": {
+      "category": "experience_budget",
+      "description": "Roblox Mobile-targeted Experience performance profile with conservative triangle and VRAM budgets",
+      "polycount": {
+        "ideal_min": 300,
+        "ideal_max": 3500,
+        "warn_max": 6000,
+        "blocker_max": 20000
+      },
+      "materials": {
+        "max_slots": 1,
+        "max_tex_res": 512,
+        "max_vram_mb": 32.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 16,
+        "duplicate_merge_mm": 0.2
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": false,
+        "max_edge_weight_jump": 0.5,
+        "max_rigid_zone_bleed_pct": 1.5,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.75, 1.5],
+        "leg_upper_to_lower_ratio_range": [0.75, 1.5],
+        "max_tpose_arm_deviation_deg": 45.0,
+        "max_bone_outside_mesh_mm": 3.0
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.75,
+        "edge_stretch_major": 2.4,
+        "edge_stretch_blocker": 3.5,
+        "edge_compress_blocker": 0.2,
+        "max_edges_over_major": 35,
+        "max_rigid_strain_pct": 3.0,
+        "finger_mcp_abduction_max_deg": 32.0,
+        "finger_axial_twist_max_deg": 24.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.75,
+        "expected_contact_max_mm": 4.0,
+        "min_contact_coverage_pct": 30.0,
+        "max_contact_median_mm": 12.0,
+        "max_gap_mm": 30.0
+      },
+      "animation": {
+        "full_eval_max_frames": 90,
+        "foot_sink_tol_mm": 6.0,
+        "foot_slide_tol_mm": 18.0,
+        "max_accessory_pos_drift_mm": 2.0,
+        "max_accessory_rot_drift_deg": 1.0,
+        "max_ang_vel_deg_per_frame": 50.0
+      },
+      "optimization": {
+        "require_lods": false,
+        "studio_lod_mode": "RenderFidelity_Performance",
+        "require_collision": false
+      },
+      "platform_hard_limits": {
+        "engine": "roblox",
+        "marketplace_mode": false,
+        "stud_to_meter": 0.28,
+        "max_tris_per_meshpart": 20000,
+        "max_verts_per_meshpart": 65535,
+        "min_meshpart_visual_size_studs": 0.001,
+        "min_meshpart_physics_size_studs": 0.05,
+        "max_meshpart_size_studs": 2048.0,
+        "max_materials_per_meshpart": 1,
+        "require_uv_in_0_1": true,
+        "require_baked_pbr": true,
+        "forbid_root_bone_weights": true,
+        "max_bone_influences": 4,
+        "max_tex_res_hard": 4096,
+        "recommended_tex_res_surface_appearance": 512,
+        "require_r15_marketplace_parts": false
+      }
+    },
+    "roblox_pc_experience": {
+      "category": "experience_budget",
+      "description": "Roblox PC/Console-targeted Experience profile with higher visual budget within 20k MeshPart cap",
+      "polycount": {
+        "ideal_min": 500,
+        "ideal_max": 12000,
+        "warn_max": 16000,
+        "blocker_max": 20000
+      },
+      "materials": {
+        "max_slots": 1,
+        "max_tex_res": 1024,
+        "max_vram_mb": 128.0
+      },
+      "topology": {
+        "allow_ngons_on_deforming": false,
+        "max_ngons_deforming": 0,
+        "max_non_manifold_edges": 0,
+        "max_open_boundary_edges": 24,
+        "duplicate_merge_mm": 0.1
+      },
+      "rigging": {
+        "max_influences": 4,
+        "require_ik_controls": true,
+        "max_edge_weight_jump": 0.45,
+        "max_rigid_zone_bleed_pct": 1.0,
+        "max_cross_region_bleed_verts": 0,
+        "arm_upper_to_lower_ratio_range": [0.75, 1.5],
+        "leg_upper_to_lower_ratio_range": [0.75, 1.5],
+        "max_tpose_arm_deviation_deg": 45.0,
+        "max_bone_outside_mesh_mm": 2.0
+      },
+      "deformation": {
+        "min_edge_len_mm": 1.0,
+        "edge_stretch_warn": 1.65,
+        "edge_stretch_major": 2.25,
+        "edge_stretch_blocker": 3.5,
+        "edge_compress_blocker": 0.2,
+        "max_edges_over_major": 25,
+        "max_rigid_strain_pct": 2.5,
+        "finger_mcp_abduction_max_deg": 30.0,
+        "finger_axial_twist_max_deg": 22.0
+      },
+      "accessory": {
+        "penetration_tol_mm": 0.5,
+        "expected_contact_max_mm": 3.0,
+        "min_contact_coverage_pct": 35.0,
+        "max_contact_median_mm": 10.0,
+        "max_gap_mm": 25.0
+      },
+      "animation": {
+        "full_eval_max_frames": 120,
+        "foot_sink_tol_mm": 5.0,
+        "foot_slide_tol_mm": 15.0,
+        "max_accessory_pos_drift_mm": 1.0,
+        "max_accessory_rot_drift_deg": 0.5,
+        "max_ang_vel_deg_per_frame": 45.0
+      },
+      "optimization": {
+        "require_lods": false,
+        "studio_lod_mode": "RenderFidelity_Automatic",
+        "require_collision": false
+      },
+      "platform_hard_limits": {
+        "engine": "roblox",
+        "marketplace_mode": false,
+        "stud_to_meter": 0.28,
+        "max_tris_per_meshpart": 20000,
+        "max_verts_per_meshpart": 65535,
+        "min_meshpart_visual_size_studs": 0.001,
+        "min_meshpart_physics_size_studs": 0.05,
+        "max_meshpart_size_studs": 2048.0,
+        "max_materials_per_meshpart": 1,
+        "require_uv_in_0_1": true,
+        "require_baked_pbr": true,
+        "forbid_root_bone_weights": true,
+        "max_bone_influences": 4,
+        "max_tex_res_hard": 4096,
+        "recommended_tex_res_surface_appearance": 1024,
+        "require_r15_marketplace_parts": false
+      }
+    }
+  },
+  "task_types": {
+    "static_prop": {
+      "description": "Static game prop or weapon without skeletal rigging",
+      "active_stages": [1, 2, 7, 8, 9],
+      "required_scripts_by_stage": {
+        "1": ["audit_source_model"],
+        "7": ["audit_asset_optimization"],
+        "8": ["run_qa_gate"],
+        "9": ["audit_export_readiness"]
+      },
+      "required_visual_angles": ["front", "right", "three_quarter"],
+      "engine_validation_required": true
+    },
+    "environment_kit": {
+      "description": "Modular environment kit or architectural asset",
+      "active_stages": [1, 2, 7, 8, 9],
+      "required_scripts_by_stage": {
+        "1": ["audit_source_model"],
+        "7": ["audit_asset_optimization"],
+        "8": ["run_qa_gate"],
+        "9": ["audit_export_readiness"]
+      },
+      "required_visual_angles": ["front", "right", "three_quarter"],
+      "engine_validation_required": true
+    },
+    "character_rig": {
+      "description": "Character rigging and skinning without external weapon/accessory fitting",
+      "active_stages": [1, 2, 3, 4, 7, 8, 9],
+      "required_scripts_by_stage": {
+        "1": ["audit_source_model"],
+        "3": ["audit_rig_and_weights"],
+        "4": ["audit_deformation"],
+        "7": ["audit_asset_optimization"],
+        "8": ["run_qa_gate"],
+        "9": ["audit_export_readiness"]
+      },
+      "required_visual_angles": ["front", "back", "left", "right", "three_quarter", "xray"],
+      "engine_validation_required": true
+    },
+    "character_rig_with_accessories": {
+      "description": "Character rigging, skinning, rigid/deformable accessory fitting, and pose validation",
+      "active_stages": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "required_scripts_by_stage": {
+        "1": ["audit_source_model"],
+        "3": ["audit_rig_and_weights"],
+        "4": ["audit_deformation"],
+        "5": ["inspect_rig_and_bounds", "check_mesh_clearance"],
+        "6": ["audit_animation_temporal"],
+        "7": ["audit_asset_optimization"],
+        "8": ["run_qa_gate"],
+        "9": ["audit_export_readiness"]
+      },
+      "required_visual_angles": ["front", "back", "left", "right", "three_quarter", "xray", "grip_closeup"],
+      "engine_validation_required": true
+    },
+    "animated_character": {
+      "description": "Already-rigged character with new locomotion/combat animation clips",
+      "active_stages": [1, 2, 3, 4, 6, 7, 8, 9],
+      "required_scripts_by_stage": {
+        "1": ["audit_source_model"],
+        "3": ["audit_rig_and_weights"],
+        "4": ["audit_deformation"],
+        "6": ["audit_animation_temporal"],
+        "7": ["audit_asset_optimization"],
+        "8": ["run_qa_gate"],
+        "9": ["audit_export_readiness"]
+      },
+      "required_visual_angles": ["front", "right", "three_quarter", "xray"],
+      "engine_validation_required": true
+    },
+    "scene_layout": {
+      "description": "Multi-asset Blender scene assembly or set dressing",
+      "active_stages": [1, 2, 7, 8],
+      "required_scripts_by_stage": {
+        "1": ["audit_source_model"],
+        "7": ["audit_asset_optimization"],
+        "8": ["run_qa_gate"]
+      },
+      "required_visual_angles": ["three_quarter", "front"],
+      "engine_validation_required": false
+    },
+    "lookdev_render": {
+      "description": "Offline look development, lighting, and still/turntable rendering",
+      "active_stages": [1, 2, 8],
+      "required_scripts_by_stage": {
+        "1": ["audit_source_model"],
+        "8": ["run_qa_gate"]
+      },
+      "required_visual_angles": ["three_quarter", "hero_camera"],
+      "engine_validation_required": false
+    },
+    "rigid_accessory_asset": {
+      "description": "Rigid accessory or equipment asset fitted with Attachment/SOCKET anchor (no character deforming skeleton authored)",
+      "active_stages": [1, 2, 5, 7, 8, 9],
+      "required_scripts_by_stage": {
+        "1": ["audit_source_model"],
+        "5": ["inspect_rig_and_bounds", "check_mesh_clearance"],
+        "7": ["audit_asset_optimization"],
+        "8": ["run_qa_gate"],
+        "9": ["audit_export_readiness"]
+      },
+      "required_visual_angles": ["front", "right", "three_quarter", "grip_closeup"],
+      "engine_validation_required": true
+    },
+    "layered_clothing_asset": {
+      "description": "Skinned Layered Clothing or wearable asset requiring cage pairs (_InnerCage + _OuterCage) and clearance validation",
+      "active_stages": [1, 2, 3, 4, 5, 7, 8, 9],
+      "required_scripts_by_stage": {
+        "1": ["audit_source_model"],
+        "3": ["audit_rig_and_weights"],
+        "4": ["audit_deformation"],
+        "5": ["inspect_rig_and_bounds", "check_mesh_clearance"],
+        "7": ["audit_asset_optimization"],
+        "8": ["run_qa_gate"],
+        "9": ["audit_export_readiness"]
+      },
+      "required_visual_angles": ["front", "back", "left", "right", "three_quarter", "xray"],
+      "engine_validation_required": true
+    }
+  },
+  "engine_profiles": {
+    "unity_humanoid": {
+      "preferred_format": "FBX",
+      "unit_scale": 1.0,
+      "fbx_axis_forward": "-Z",
+      "fbx_axis_up": "Y",
+      "require_empty_in_fbx": true,
+      "require_tpose_warning": true,
+      "material_channel_note": "Unity URP/HDRP/Built-in expects Smoothness in Metallic Alpha (or MaskMap for HDRP); separate Metallic + Roughness PNGs require material conversion on import.",
+      "socket_note": "FBX BONE parenting attaches SOCKET_* to bone tail in Blender; verify Expose Extra Transforms when Optimize Game Objects is enabled in Unity Humanoid Avatar."
+    },
+    "unity_generic": {
+      "preferred_format": "GLB_OR_FBX",
+      "unit_scale": 1.0,
+      "fbx_axis_forward": "-Z",
+      "fbx_axis_up": "Y",
+      "require_empty_in_fbx": true,
+      "require_tpose_warning": false,
+      "material_channel_note": "glTFast preserves MetallicRoughness directly; FBX separate Metallic/Roughness maps require shader remapping.",
+      "socket_note": "Include EMPTY in object_types so SOCKET_* transforms survive export."
+    },
+    "godot4_glb": {
+      "preferred_format": "GLB",
+      "unit_scale": 1.0,
+      "fbx_axis_forward": "-Z",
+      "fbx_axis_up": "Y",
+      "require_empty_in_fbx": false,
+      "require_tpose_warning": false,
+      "material_channel_note": "Principled BSDF Base Color, Metallic, Roughness, Normal map cleanly to StandardMaterial3D in glTF/GLB.",
+      "socket_note": "Export SOCKET_* empties as glTF nodes or attach BoneAttachment3D in Skeleton3D."
+    },
+    "unreal5_fbx": {
+      "preferred_format": "FBX",
+      "unit_scale": 1.0,
+      "fbx_axis_forward": "-Z",
+      "fbx_axis_up": "Y",
+      "require_empty_in_fbx": true,
+      "require_tpose_warning": false,
+      "material_channel_note": "Unreal typically packs ORM (AO/Roughness/Metallic) into RGB or separates Material Instances per slot.",
+      "socket_note": "Static meshes auto-import SOCKET_* empties; skeletal meshes require matching USkeletalMeshSocket transforms on USkeleton."
+    },
+    "blend_only": {
+      "preferred_format": "BLEND",
+      "unit_scale": 1.0,
+      "fbx_axis_forward": "-Y",
+      "fbx_axis_up": "Z",
+      "require_empty_in_fbx": false,
+      "require_tpose_warning": false,
+      "material_channel_note": "All external images should be packed inside the .blend or verified via relative paths.",
+      "socket_note": "SOCKET_* empties remain in COL_Sockets."
+    },
+    "roblox_experience": {
+      "preferred_format": "FBX_OR_GLB",
+      "unit_scale": 1.0,
+      "stud_to_meter": 0.28,
+      "fbx_axis_forward": "-Z",
+      "fbx_axis_up": "Y",
+      "fbx_add_leaf_bones": false,
+      "fbx_max_anim_tracks": 1,
+      "require_empty_in_fbx": true,
+      "require_tpose_warning": false,
+      "material_channel_note": "Roblox MeshPart supports strictly 1 material (SurfaceAppearance) and 1 UV map inside [0,1]. Normals must be OpenGL (+Y green up). Unbaked Blender procedural shader graphs do not export.",
+      "socket_note": "Use *_Att / SOCKET_* empties with scale (1,1,1) for Attachment alignment; Custom Rigs use AnimationController + Animator (0 Root bone weights, <=4 influences)."
+    },
+    "roblox_marketplace": {
+      "preferred_format": "FBX_OR_GLB",
+      "unit_scale": 1.0,
+      "stud_to_meter": 0.28,
+      "fbx_axis_forward": "-Z",
+      "fbx_axis_up": "Y",
+      "fbx_add_leaf_bones": false,
+      "fbx_max_anim_tracks": 1,
+      "require_empty_in_fbx": true,
+      "require_tpose_warning": true,
+      "material_channel_note": "Roblox Marketplace allows strictly 1 material / 1 UV [0,1] per MeshPart, OpenGL NormalMap, <=2048 texture cap (1024 recommended), and watertight geometry.",
+      "socket_note": "Marketplace enforces R15 (<=10,742 tris), rigid/clothing <=4,000 tris, *_Att anchors, and unmodified _InnerCage + _OuterCage pairs for Layered Clothing."
+    }
+  }
+}

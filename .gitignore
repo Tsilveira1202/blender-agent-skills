@@ -1,0 +1,41 @@
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Virtual environments & secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+*.pem
+*.key
+
+# Blender backups & binary test artifacts
+*.blend
+*.blend1
+*.blend2
+*.fbx
+*.glb
+*.gltf
+*.obj
+*.usd*
+
+# Logs, temporary & test folders
+*.log
+*.tmp
+.test_tmp/
+.blender_pipeline/
+backups/
+node_modules/
+
+# Local installation manifests
+.blender-skills-manifest.json
+.skill-lock.json
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
