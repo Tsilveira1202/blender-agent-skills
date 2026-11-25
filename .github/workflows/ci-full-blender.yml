@@ -1,0 +1,45 @@
+name: CI Full Blender Regression (Manual / Stable Release)
+
+on:
+  workflow_dispatch:
+    inputs:
+      blender_version:
+        description: 'Blender version tag to download on Linux runner (e.g. 4.3.2)'
+        required: false
+        default: '4.3.2'
+  release:
+    types: [published]
+
+jobs:
+  full-blender-regression:
+    name: Full Headless Blender Synthetic Suite
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download headless Blender
+        shell: bash
+        env:
+          BLENDER_VER: ${{ inputs.blender_version || '4.3.2' }}
+        run: |
+          set -euo pipefail
+          MAJOR_MINOR="${BLENDER_VER%.*}"
+          TAR_NAME="blender-${BLENDER_VER}-linux-x64.tar.xz"
+          URL="https://download.blender.org/release/Blender${MAJOR_MINOR}/${TAR_NAME}"
+          curl -fsSL "$URL" -o "/tmp/${TAR_NAME}"
+          mkdir -p /tmp/blender
+          tar -xf "/tmp/${TAR_NAME}" -C /tmp/blender --strip-components=1
+          /tmp/blender/blender --version
+
+      - name: Run full Blender regression & Roblox integration suites
+        shell: bash
+        run: |
+          export PYTHONDONTWRITEBYTECODE=1
+          python -B skills/references/pipeline/tests/run_all_tests.py --mode full --blender-exe /tmp/blender/blender

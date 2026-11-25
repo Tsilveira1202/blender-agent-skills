@@ -1,0 +1,83 @@
+name: CI Fast (Static, Security & Installer)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'skills/**'
+      - 'install/**'
+      - 'VERSION'
+      - '.github/workflows/ci-fast.yml'
+  pull_request:
+    paths:
+      - 'skills/**'
+      - 'install/**'
+      - 'VERSION'
+      - '.github/workflows/ci-fast.yml'
+
+jobs:
+  static-and-installer:
+    name: Static Validation, Security & Installer Tests
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run Python static, schema, safe-mode & portability checks
+        shell: pwsh
+        run: |
+          $env:PYTHONDONTWRITEBYTECODE = '1'
+          python -B skills/references/pipeline/tests/run_all_tests.py --static-only
+
+      - name: Verify dynamic SKILLS_GUIDE catalog is up to date
+        shell: pwsh
+        run: |
+          $env:PYTHONDONTWRITEBYTECODE = '1'
+          python -B install/generate_skills_guide.py --check
+
+      - name: Validate PowerShell AST syntax
+        shell: pwsh
+        run: |
+          Get-ChildItem install -Filter *.ps1 | ForEach-Object {
+            $errors = $null
+            $tokens = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors)
+            if ($errors -and $errors.Count -gt 0) {
+              $errors | Format-Table -AutoSize | Out-String | Write-Error
+              exit 1
+            }
+            Write-Host "PowerShell AST OK: $($_.Name)"
+          }
+
+      - name: Run basic secret & local-path leak check
+        shell: pwsh
+        run: |
+          python -B -c "
+          import pathlib, re, sys
+          root = pathlib.Path('.')
+          pats = [
+              ('token_ghp', re.compile(r'ghp_[A-Za-z0-9]{20,}')),
+              ('token_pat', re.compile(r'github_pat_[A-Za-z0-9_]{20,}')),
+              ('private_key', re.compile(r'BEGIN [A-Z ]*PRIVATE KEY')),
+          ]
+          hits = []
+          for p in root.rglob('*'):
+              if '.git' in p.parts or not p.is_file(): continue
+              if p.suffix.lower() not in ('.md','.py','.ps1','.yml','.yaml','.json','.txt'): continue
+              txt = p.read_text(encoding='utf-8', errors='ignore')
+              for label, rx in pats:
+                  if rx.search(txt):
+                      hits.append((str(p), label))
+          assert not hits, f'Blocked secret pattern hits: {hits}'
+          print('Security scan clean.')
+          "
+
+      - name: Run isolated Windows PowerShell installer suite
+        shell: pwsh
+        run: |
+          pwsh -NoProfile -ExecutionPolicy Bypass -File install/test_installer.ps1
