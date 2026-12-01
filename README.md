@@ -2,7 +2,7 @@
 
 Blender Agent Skills packages 96 Blender specialists for agent-assisted 3D production. It keeps the original nine-stage pipeline, executable validators, asset and engine profiles, and persistent QA evidence.
 
-**0.1.0-alpha is ready for controlled field testing.** Start in a disposable project and check that your client sees the intended Blender skills before running a task. [Release scope and known limitations](docs/release/0.1.0-alpha.md).
+**0.2.0-alpha is ready for controlled field testing.** Start with `python -B install/portable.py install` for universal global Router setup or test in a disposable project and check that your client sees the intended Blender skills before running a task. [Prior 0.1.0-alpha release scope](docs/release/0.1.0-alpha.md).
 
 - **Router** registers one skill, `using-blender`. It opens the relevant indexes, specialists and resources as the task progresses.
 - **Full** registers all 96 specialists individually and preserves the original directory hierarchy.

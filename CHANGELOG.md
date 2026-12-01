@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-alpha · 2026-12-01
 
 - Corrected the accessory clearance regression fixture to exercise two distinct animated poses. A single-frame run still returns `PARTIAL`, as required by the existing validator.
 - Made `prepare_mcp_script.py --action emit-mcp` write UTF-8 when piping its payload to another process.

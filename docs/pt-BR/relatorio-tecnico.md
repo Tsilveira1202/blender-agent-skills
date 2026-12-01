@@ -1,4 +1,4 @@
-# Relatório técnico · 0.1.0-alpha
+# Relatório técnico · 0.2.0-alpha
 
 A versão local oferece uma skill pública Router e uma distribuição Full com as 96 especialidades originais. O commit-base é `d8584b2ae2be95ed3003279a0f4d732f9c141380`. O histórico e a tag anotada foram preservados localmente. O GitHub confirmou que o destino existe, é público e estava vazio. O original exigiu autenticação. Nenhum push ou release foi publicado.
 

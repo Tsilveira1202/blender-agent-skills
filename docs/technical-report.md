@@ -1,4 +1,4 @@
-# Technical report · 0.1.0-alpha
+# Technical report · 0.2.0-alpha
 
 ## Scope and isolation
 
