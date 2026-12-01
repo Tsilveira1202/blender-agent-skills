@@ -379,7 +379,7 @@ def main() -> int:
             Path(args.out).write_text(code, encoding="utf-8")
             print(json.dumps({"ok": True, "script": args.script, "sha256": sha256, "out": args.out, "params": merged_params}, indent=2))
         else:
-            sys.stdout.write(code)
+            sys.stdout.buffer.write(code.encode("utf-8"))
         return 0
 
     if args.action == "run-cli":

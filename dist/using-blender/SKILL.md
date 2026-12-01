@@ -9,9 +9,9 @@ license: MIT
 Identify the deliverable, asset type, current stage, engine and platform, visual direction, technical constraints and available tools. Ask for an input only when its absence changes what can safely be carried out.
 
 1. For any Blender asset production task, multi-discipline work, reference matching or production handoff, start with [Blender Director](references/library/blender-director/specialist.md). If work already has a pipeline task ID, run its resume command before continuing. Use its stage gates and evidence requirements throughout.
-2. Select the categories needed for the current stage from the table. Open only those indexes, then the applicable specialist documents and their required dependencies. Consult optional relationships when they add expertise for this task. The [catalog](references/catalog.json) is a lookup for a named specialist whose category is unclear.
-3. Follow each specialist's relative resource paths from its own folder under `references/library/`. When a specialist names another skill, open that specialist's `specialist.md` through the indexes or catalog. Resolve bare shared-resource paths from the library root when the specialist indicates that convention.
-4. For execution or evidence collection, read the [operations guide](references/operations.md). Check the actual tool and permission before selecting MCP, Blender CLI or an inspection-only workflow. Persist stage evidence and distinguish Blender checks from validation inside the destination engine.
+2. Select categories for the current stage from the table. For an end-to-end plan, cover each requested stage. Read the matching index entries, then the selected specialist documents and required dependencies. Follow optional specialists when the task needs their expertise.
+3. Use the linked paths. Open `references/library/<name>/specialist.md` for a named specialist. Find its dependencies in the index or retrieve only its entry from the [catalog](references/catalog.json). Resolve resources from the specialist folder or shared library root as documented. Read relevant sections by heading. Check a specific script's help or parameters when its invocation is unclear.
+4. Read the [operations guide](references/operations.md) when choosing an execution or evidence backend. Verify available tools and permissions, persist stage evidence, and distinguish Blender checks from engine validation.
 
 | Work | Index |
 | --- | --- |

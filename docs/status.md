@@ -1,6 +1,6 @@
 # Implementation status
 
-Baseline and official research are recorded in [audit](audit/upstream.json) and [research](audit/research.md). The source history was imported locally into the empty destination with the original tag under `upstream/`. The original checkout and existing global resources remain read-only. Publication is blocked pending authorization because the destination is public and the source requires authentication.
+Baseline and official research are recorded in [audit](audit/upstream.json) and [research](audit/research.md). The source history was imported locally into the empty destination with the original tag under `upstream/`. The original checkout and existing global resources remain read-only. The authorized push published the alpha on the destination's `main` branch at `cd35e126f1b0625a05c20b050c263c9277117c9e`.
 
 Architecture: `skills/` is canonical. Router distribution embeds the hierarchy inside `references/library/`, preserving Python root discovery and profiles. It renames specialty entrypoints to `specialist.md` and adjusts explicit paths at build time. Full distribution preserves the upstream hierarchy for agent discovery and regression tests.
 
@@ -8,4 +8,4 @@ Completed the source audit, research, Router and Full generation, portable insta
 
 Validation for `0.1.0-alpha` is closed and the release is ready for controlled field testing. The [validation record](validation.md) consolidates the paired Codex planning sessions, the disposable Blender MCP result and the Antigravity discovery limitation. Engine-side acceptance, isolated Antigravity context and activation, and other client sessions are outside the completed scope.
 
-The implementation remains at `ac07a32d1f5f62cbc068fc4ed76d16c5e148b112`. See the [release and publication record](release/0.1.0-alpha.md) for the reviewed bundle manifests and publication boundary. The public transfer and any release or global migration require explicit authorization.
+The original alpha implementation is `ac07a32d1f5f62cbc068fc4ed76d16c5e148b112`. The [release record](release/0.1.0-alpha.md) preserves its published measurements and manifests. Local follow-up corrections cover the Blender 5.3.0 accessory fixture, UTF-8 payload output and Router index size. See [the follow-up evidence](validation.md#local-follow-up-after-publication). Any further push, GitHub release or global migration requires explicit authorization.

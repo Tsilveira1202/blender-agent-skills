@@ -58,8 +58,16 @@ class DistributionTests(TemporaryWorkspace):
                 full_changes.add(relative)
             if digest(router_copy.read_bytes()) != checksum:
                 router_changes.add(relative)
-        self.assertEqual(full_changes, {"dream-weirdcore-style/SKILL.md"})
+        maintained_scripts = {
+            "blender-director/scripts/prepare_mcp_script.py",
+            "references/pipeline/tests/test_skills_core_regression.py",
+        }
+        self.assertEqual(full_changes, {"dream-weirdcore-style/SKILL.md"} | maintained_scripts)
         self.assertEqual(router_changes, full_changes | {"procedural-modeling/SKILL.md", "sculpting/SKILL.md"})
+        for relative in maintained_scripts:
+            source = (ROOT / "skills" / relative).read_bytes()
+            self.assertEqual((FULL / relative).read_bytes(), source)
+            self.assertEqual((ROUTER / build.LIBRARY / relative).read_bytes(), source)
         for bundle in (FULL, ROUTER):
             validate_manifest(bundle)
 
@@ -118,12 +126,16 @@ class DistributionTests(TemporaryWorkspace):
             result = json.loads(check)
             self.assertTrue(result["ok"])
             self.assertEqual(result["checked_scripts"], 10)
-            payload = self.command(prepare, "--action", "emit-mcp", "--script", "audit_source_model", "--profile", "pc_hero_character")
+            payload = self.command(
+                prepare, "--action", "emit-mcp", "--script", "audit_source_model", "--profile", "pc_hero_character",
+                env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+            )
+            self.assertIn("—", payload)
             compile(payload, "<payload>", "exec")
 
-    def command(self, path, *args):
-        return subprocess.check_output([sys.executable, "-B", "-X", "utf8", str(path), *args], text=True,
-                                       cwd=self.work, encoding="utf-8")
+    def command(self, path, *args, env=None):
+        return subprocess.check_output([sys.executable, "-B", str(path), *args], text=True,
+                                       cwd=self.work, encoding="utf-8", env=env)
 
 
 class InstallationTests(TemporaryWorkspace):

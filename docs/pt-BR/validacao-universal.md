@@ -18,3 +18,11 @@ Os [46 cenários](../../benchmarks/cases.json) registram especialistas obrigató
 Na rodada pareada do Codex, os logs confirmaram **12 de 12** documentos obrigatórios no Router e **10 de 12** no Full. Houve **14 chamadas de shell** no Router e **21** no Full. A entrada acumulada foi de **307.797 tokens** no Router e **246.815 tokens** no Full, 24,7% a mais no Router. Esse total inclui cache e chamadas subsequentes do mesmo turno. A medição não fornece o custo isolado do contexto inicial de descoberta.
 
 Os três casos verificaram a seleção das especialidades e os planos de validação. Nenhum continha uma cena para verificar deformação, encaixe ou entrega Unity. Consulte a [tabela por cenário](../validation.md#routing-benchmark) e o [resumo de auditoria](../audit/verification.json). Os logs brutos ficam fora da publicação porque contêm caminhos locais e identificadores de sessão.
+
+## Correções locais após a publicação
+
+- O cenário sintético de encaixe retornava `PARTIAL` por fornecer só o quadro 1. O contato já atingia 50% de cobertura, sem sobreposição nem penetração. A correção anima a mão e faz o acessório de teste acompanhá-la. Os quadros 1 e 10 passaram no Blender 5.3.0. Um teste separado continua exigindo `PARTIAL` e `FIT_STATIC_SINGLE_POSE_ONLY` quando há só um quadro. O validador e os limites de encaixe foram preservados.
+- O preparador de payloads MCP passou a emitir UTF-8 em stdout. O teste força um ambiente CP1252 e verifica a decodificação e compilação do payload nos dois pacotes.
+- A soma dos índices do Router caiu de 100.969 para 63.270 bytes, redução de 37,3%. O índice de acessórios passou de 2.986 para 2.006 bytes. Os links de dependências obrigatórias e o catálogo completo foram preservados. A medição é de tamanho dos arquivos. O efeito no consumo de tokens por sessão ainda não foi medido.
+
+Os 14 testes universais passaram, assim como as suítes core e Roblox do Full em Blender 5.3.0 headless. No Router empacotado, passaram a suíte C e o smoke de emissão de payload MCP.

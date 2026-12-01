@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ROUTER_DIR = "using-blender"
 LIBRARY = "references/library"
 SPECIALIST = "specialist.md"
+DEFAULT_EXCLUSION = "Skip if the work does not need the discipline or visual direction described above."
 SKILL_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|$)", re.DOTALL)
 MARKDOWN_LINK = re.compile(r"\]\((?:<([^>]+)>|([^\s)]+))(?:\s+[^)]*)?\)")
@@ -195,9 +196,7 @@ def make_catalog(root, fields, library, references):
             "category": category,
             "description": skill["description"],
             "activation": metadata.get("triggers", skill["description"]),
-            "exclude": metadata.get("routing-exclude", config["exclusions"].get(
-                name, "Skip if the work does not need the discipline or visual direction described above."
-            )),
+            "exclude": metadata.get("routing-exclude", config["exclusions"].get(name, DEFAULT_EXCLUSION)),
             "document": f"{LIBRARY}/{name}/{SPECIALIST}",
             "required": required,
             "optional": [item for item in split_metadata(metadata.get("related-skills", "")) if item not in required],
@@ -213,25 +212,31 @@ def index_body(category, catalog):
         return posixpath.relpath(root_path, "references/indexes")
 
     def links(names):
-        return ", ".join(f"[{name}]({reldoc(catalog[name]['document'])})" for name in names) or "—"
+        return ", ".join(f"[{name}]({reldoc(catalog[name]['document'])})" for name in names)
 
     def resources(paths):
-        return ", ".join(f"[{PurePosixPath(path).name}]({reldoc(f'{LIBRARY}/{path}')})" for path in paths) or "—"
+        return ", ".join(f"[{PurePosixPath(path).name}]({reldoc(f'{LIBRARY}/{path}')})" for path in paths)
 
     lines = [f"# {category.replace('-', ' ').title()}", "",
-             "Choose specialists by the current acceptance criteria. Open a required dependency when selecting its specialist.", ""]
+             "Select entries for the current stage. Read required dependencies. Follow optional skills when relevant.", ""]
     for name, item in catalog.items():
         if item["category"] != category:
             continue
-        lines.extend([
-            f"## [{name}]({reldoc(item['document'])})", "", item["description"], "",
-            f"- Activate for {item['activation']}.",
-            f"- Skip when applicable. {item['exclude']}",
-            f"- Required dependencies — {links(item['required'])}",
-            f"- Optional dependencies — {links(item['optional'])}",
-            f"- Scripts — {resources(item['scripts'])}",
-            f"- References — {resources(item['references'])}", "",
-        ])
+        lines.extend([f"## [{name}]({reldoc(item['document'])})", "", item["description"], ""])
+        if item["activation"] != item["description"]:
+            lines.append(f"- Activate for {item['activation']}.")
+        if item["exclude"] != DEFAULT_EXCLUSION:
+            lines.append(f"- Exclusion — {item['exclude']}")
+        if item["required"]:
+            lines.append(f"- Required — {links(item['required'])}")
+        if item["optional"]:
+            lines.append(f"- Optional — {', '.join(item['optional'])}")
+        if item["scripts"]:
+            lines.append(f"- Scripts — {resources(item['scripts'])}")
+        references = [path for path in item["references"] if path not in item["scripts"]]
+        if references:
+            lines.append(f"- References — {resources(references)}")
+        lines.append("")
     return "\n".join(lines).encode("utf-8")
 
 

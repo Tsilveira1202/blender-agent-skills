@@ -417,14 +417,37 @@ me_a = bpy.data.meshes.new("SM_HandleGood"); bma = bmesh.new(); bmesh.ops.create
 for v in bma.verts: v.co.x *= 0.04; v.co.y = (v.co.y * 0.02) - 0.0385; v.co.z = (v.co.z + 0.5) * 0.08
 bma.to_mesh(me_a); bma.free()
 a_good = bpy.data.objects.new("SM_HandleGood", me_a); bpy.context.scene.collection.objects.link(a_good)
-arm_o.pose.bones["RightHand"].rotation_mode = "XYZ"
-arm_o.pose.bones["RightHand"].keyframe_insert("rotation_euler", frame=1)
+acc_group = a_good.vertex_groups.new(name="RightHand")
+acc_group.add(list(range(len(me_a.vertices))), 1.0, "REPLACE")
+acc_mod = a_good.modifiers.new("Armature", "ARMATURE")
+acc_mod.object = arm_o
+hand = arm_o.pose.bones["RightHand"]
+hand.rotation_mode = "XYZ"
+hand.keyframe_insert("rotation_euler", frame=1)
+hand.rotation_euler.z = 0.5
+hand.keyframe_insert("rotation_euler", frame=10)
 """,
         blender_exe,
     )
     reg_cfg = [{"name": "HandContact", "vgroup_prefixes": ["RightHand"], "expected_contact": True, "expected_max_mm": 3.0, "min_coverage_pct": 35.0, "max_median_mm": 5.0, "max_allowed_overlap": 0}]
-    rc_c, rep_c = run_skill_cli("check_mesh_clearance", b_fit, blender_exe, profile="pc_hero_character", params={"target_body_name": "SM_HandBody", "accessory_names": ["SM_HandleGood"], "test_frames": [1], "contact_regions": reg_cfg})
-    assert rc_c == 0 and rep_c["status"] == "PASS"
+    params = {
+        "target_body_name": "SM_HandBody",
+        "accessory_names": ["SM_HandleGood"],
+        "test_frames": [1, 10],
+        "contact_regions": reg_cfg,
+    }
+    rc_c, rep_c = run_skill_cli("check_mesh_clearance", b_fit, blender_exe, profile="pc_hero_character", params=params)
+    assert rc_c == 0 and rep_c["status"] == "PASS", rep_c
+    assert [frame["frame"] for frame in rep_c["metrics"]["frames"]] == [1, 10]
+    assert all(frame["regions"][0]["classification"] == "EXPECTED_CONTACT_OK"
+               for frame in rep_c["metrics"]["frames"])
+
+    rc_static, rep_static = run_skill_cli(
+        "check_mesh_clearance", b_fit, blender_exe, profile="pc_hero_character",
+        params={**params, "test_frames": [1]},
+    )
+    assert rc_static == 1 and rep_static["status"] == "PARTIAL", rep_static
+    assert [item["id"] for item in rep_static["unverified"] if item["mandatory"]] == ["FIT_STATIC_SINGLE_POSE_ONLY"]
     results.append({"test": "suite_c_accessory_fitting", "passed": True})
 
 

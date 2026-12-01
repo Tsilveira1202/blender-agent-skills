@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Corrected the accessory clearance regression fixture to exercise two distinct animated poses. A single-frame run still returns `PARTIAL`, as required by the existing validator.
+- Made `prepare_mcp_script.py --action emit-mcp` write UTF-8 when piping its payload to another process.
+- Reduced repetition in the Router's category indexes and guided agents toward current-stage references and specific script parameters.
+
 ## 0.1.0-alpha · 2026-12-01
 
 - Added the single-entrypoint Router, generated specialist indexes and the Full compatibility bundle.
