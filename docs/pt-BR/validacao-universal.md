@@ -23,6 +23,10 @@ Os três casos verificaram a seleção das especialidades e os planos de valida�
 
 - O cenário sintético de encaixe retornava `PARTIAL` por fornecer só o quadro 1. O contato já atingia 50% de cobertura, sem sobreposição nem penetração. A correção anima a mão e faz o acessório de teste acompanhá-la. Os quadros 1 e 10 passaram no Blender 5.3.0. Um teste separado continua exigindo `PARTIAL` e `FIT_STATIC_SINGLE_POSE_ONLY` quando há só um quadro. O validador e os limites de encaixe foram preservados.
 - O preparador de payloads MCP passou a emitir UTF-8 em stdout. O teste força um ambiente CP1252 e verifica a decodificação e compilação do payload nos dois pacotes.
-- A soma dos índices do Router caiu de 100.969 para 63.270 bytes, redução de 37,3%. O índice de acessórios passou de 2.986 para 2.006 bytes. Os links de dependências obrigatórias e o catálogo completo foram preservados. A medição é de tamanho dos arquivos. O efeito no consumo de tokens por sessão ainda não foi medido.
+- A soma dos índices do Router caiu de 100.969 para 63.270 bytes, redução de 37,3%. O índice de acessórios passou de 2.986 para 2.006 bytes. Os links de dependências obrigatórias e o catálogo completo foram preservados. A medição é de tamanho dos arquivos.
 
 Os 14 testes universais passaram, assim como as suítes core e Roblox do Full em Blender 5.3.0 headless. No Router empacotado, passaram a suíte C e o smoke de emissão de payload MCP.
+
+Na comparação pareada no Codex após a redução dos índices, o Router passou de 307.797 para 287.068 tokens de entrada e de 12/12 para 11/12 documentos obrigatórios, com falta de Character Artist na entrega Unity. A rota direta de entrega de personagens e a conferência antes da resposta recuperaram 12/12 documentos na rodada seguinte, com leitura de Character Artist confirmada nesse cenário. O Router usou 345.730 tokens (+20,4% em relação à rodada anterior). O pacote Full ficou idêntico nessa repetição e registrou 11/12 documentos e 300.288 tokens de entrada. A medição usa a entrada acumulada do CLI, inclui o cache e representa uma execução por cenário, sem medida isolada de contexto inicial.
+
+A correção de cobertura passou nos 15 testes universais, incluindo a verificação dos links obrigatórios da rota de personagens. Também passaram as suítes estáticas Full, a suíte C e o smoke de emissão MCP do Router empacotado.

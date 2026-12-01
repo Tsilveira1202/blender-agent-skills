@@ -54,6 +54,10 @@ Install both modes in separate projects and compare discovery. In Router, invoke
 
 - The accessory fixture returned `PARTIAL` because it supplied only frame 1 with `require_multi_pose` enabled. Its contact region already passed with 50% coverage, no overlap, and no penetration. The repaired fixture animates the hand and follows it with the test accessory. In Blender 5.3.0, frames 1 and 10 now pass. A separate one-frame assertion still requires `FIT_STATIC_SINGLE_POSE_ONLY` and `PARTIAL`. The clearance validator and thresholds were preserved.
 - The payload preparer emits UTF-8 on stdout. The regression test forces a CP1252 stdout environment and checks that a payload containing a non-ASCII character still decodes as UTF-8 and compiles in both bundles.
-- Router category indexes now use 63,270 bytes, down from 100,969 (37.3%). The accessories index went from 2,986 to 2,006 bytes. Required dependency links and the complete catalog were preserved. These figures measure file size. Runtime token savings remain unverified by a new paired session.
+- Router category indexes now use 63,270 bytes, down from 100,969 (37.3%). The accessories index went from 2,986 to 2,006 bytes. Required dependency links and the complete catalog were preserved. These figures measure file size.
 
 The 14 universal tests passed, along with the Full core and Roblox suites in Blender 5.3.0 headless. The packaged Router also passed suite C and the MCP payload smoke test.
+
+In the paired Codex comparison after shrinking the indexes, Router dropped from 307,797 to 287,068 input tokens and from 12/12 to 11/12 required documents. It missed Character Artist in the Unity handoff. A direct character-delivery route and a pre-response coverage check restored 12/12 in the next run, including a confirmed Character Artist read in that scenario. Router input rose to 345,730 tokens (+20.4% from the preceding run). Full, whose package stayed identical for this repetition, read 11/12 documents and used 300,288 input tokens. These are cumulative CLI input counts including cache, with one run per case and no separate initial-context measure.
+
+The coverage follow-up passed all 15 universal tests, including a regression check for required character-delivery links. The Full static suites and packaged Router suite C and MCP payload smoke also passed.

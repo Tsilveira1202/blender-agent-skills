@@ -1,9 +1,10 @@
 {
   "files": {
     "LICENSE": "12bf1ca5ea31a122996a04c18d03a14a27e819b8ba11a02a6594df37cc711a5d",
-    "SKILL.md": "992e6cbebafccdbfd37248d7c7874e32d5a9b34069690995776dfb22eab18185",
+    "SKILL.md": "812736623b1047ad1a74b6abb6bac40bf48560ce59082fafc99080cc59850914",
     "THIRD_PARTY_NOTICES.md": "963fdbb2481fa7eb74d0dce97cb2a0546fceca5357109ff4af380508c4202c86",
     "references/catalog.json": "c178a95c3c24d4abbee117541d074f115e47bebdfbab2b4b031cfc57cf72198c",
+    "references/character-delivery.md": "6ea1f4b13428eafa954acfdd2364a2cf40dc99a2f59d4451b4869ec91a750f58",
     "references/indexes/accessories.md": "50bc083c85774186bd988a40e49c0499a698be5f48be629291945c0a12636a19",
     "references/indexes/animation.md": "c6031ecb430a5ab230da42d27a2ca633c77b0a216e1524b9c17cc7ddeeb6f1a8",
     "references/indexes/art-direction.md": "c11dffc1db89e4d50ebb6c0ea568ac73a4113517848e0e45602ed221eb4f52b0",

@@ -88,6 +88,16 @@ class DistributionTests(TemporaryWorkspace):
         with self.assertRaisesRegex(ValueError, "differs"):
             build.publish(self.work, files, False)
 
+    def test_character_delivery_links_required_specialists(self):
+        cases = json.loads((ROOT / "benchmarks/cases.json").read_bytes())
+        required = next(case["required"] for case in cases if case["id"] == "multidiscipline")
+        entry = (ROUTER / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("(references/character-delivery.md)", entry)
+        route = (ROUTER / "references/character-delivery.md").read_text(encoding="utf-8")
+        for specialist in required:
+            with self.subTest(specialist=specialist):
+                self.assertIn(f"(library/{specialist}/specialist.md)", route)
+
     def test_yaml_validation_and_unsafe_links(self):
         front = "---\nname: test\nmetadata:\n  author: Example\ndescription: >-\n  A folded\n  description\n---\n"
         self.assertEqual(build.parse_skill(front, "test")["description"], "A folded description")

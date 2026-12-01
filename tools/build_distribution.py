@@ -268,12 +268,13 @@ def distributions(root):
         "SKILL.md": entrypoint,
         "references/catalog.json": json_bytes(catalog),
         "references/operations.md": (router / "operations.md").read_bytes(),
+        "references/character-delivery.md": (router / "character-delivery.md").read_bytes(),
         "scripts/probe.py": (router / "scripts/probe.py").read_bytes(),
         **{f"{LIBRARY}/{path}": data for path, data in library.items()},
         **{f"references/indexes/{category}.md": index_body(category, catalog) for category in categories},
     }
     for path, data in router_files.items():
-        if path in ("SKILL.md", "references/operations.md") or path.startswith("references/indexes/"):
+        if path in ("SKILL.md", "references/operations.md", "references/character-delivery.md") or path.startswith("references/indexes/"):
             for match in MARKDOWN_LINK.finditer(data.decode("utf-8")):
                 local_target(path, match[1] or match[2], router_files)
     indexes = set(re.findall(r"references/indexes/([a-z-]+)\.md", entrypoint.decode("utf-8")))
