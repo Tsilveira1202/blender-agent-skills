@@ -553,9 +553,9 @@ def test_suite_f(tmp_dir: Path, results: list[dict]) -> None:
     run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-run", "--workdir", str(workdir), "--task-id", "t_pass", "--stage", "7", "--result-json", str(p_opt)])
     run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-run", "--workdir", str(workdir), "--task-id", "t_pass", "--stage", "9", "--result-json", str(p_exp)])
     for ang in ("front", "right", "three_quarter"):
-        run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-visual", "--workdir", str(workdir), "--task-id", "t_pass", "--angle", ang, "--shading", "material", "--image", str(png_file)])
+        run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-visual", "--workdir", str(workdir), "--task-id", "t_pass", "--angle", ang, "--shading", "material", "--image", str(png_file), "--notes", "Verified silhouette and materials"])
     q_pass = json.loads(run_cmd([sys.executable, "-B", str(QA_SCRIPT), "--workdir", str(workdir), "--task-id", "t_pass"], expect_codes=(0,)).stdout)
-    assert q_pass["verdict"] == "PASS"
+    assert q_pass["verdict"] == "PASS" and q_pass["visual_evidence_inspected"] == 3
     st_json = json.loads((workdir / ".blender_pipeline" / "t_pass" / "state.json").read_text(encoding="utf-8"))
     assert "source_path" not in st_json["visual_evidence"][0] and st_json["visual_evidence"][0]["source_name"] == "dummy_view.png"
 
@@ -564,7 +564,10 @@ def test_suite_f(tmp_dir: Path, results: list[dict]) -> None:
     for stg, rp in ((1, p_src), (7, p_opt), (9, p_exp)):
         run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-run", "--workdir", str(workdir), "--task-id", "t_eng", "--stage", str(stg), "--result-json", str(rp)])
     for ang in ("front", "right", "three_quarter"):
-        run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-visual", "--workdir", str(workdir), "--task-id", "t_eng", "--angle", ang, "--shading", "material", "--image", str(png_file)])
+        run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-visual", "--workdir", str(workdir), "--task-id", "t_eng", "--angle", ang, "--shading", "material", "--image", str(png_file), "--inspected"])
+    dummy_fbx = tmp_dir / "hero_prop.fbx"
+    dummy_fbx.write_bytes(b"Kaydara FBX Binary  \x00")
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-export-status", "--workdir", str(workdir), "--task-id", "t_eng", "--maturity", "EXPORTED", "--artifact-path", str(dummy_fbx)], expect_codes=(0,))
     rec_out = json.loads(
         run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-export-status", "--workdir", str(workdir), "--task-id", "t_eng", "--maturity", "VALIDATED_IN_ENGINE", "--evidence-file", str(engine_ev)], expect_codes=(0,)).stdout
     )
@@ -572,6 +575,84 @@ def test_suite_f(tmp_dir: Path, results: list[dict]) -> None:
     engine_ev.unlink()  # Delete original outside workdir; relative evidence copy must still resolve!
     q_eng = json.loads(run_cmd([sys.executable, "-B", str(QA_SCRIPT), "--workdir", str(workdir), "--task-id", "t_eng"], expect_codes=(0,)).stdout)
     assert q_eng["verdict"] == "PASS"
+
+    # F4: Stage gates block out-of-order advance and PARTIAL results
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "init", "--workdir", str(workdir), "--task-id", "t_hard", "--task-type", "static_prop", "--profile", "hero_weapon_prop", "--engine", "unity_generic"])
+    p_part = write_res("p_part.json", "audit_source_model", "inspect", "PARTIAL", [], {})
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-run", "--workdir", str(workdir), "--task-id", "t_hard", "--stage", "1", "--result-json", str(p_part)])
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "advance-gate", "--workdir", str(workdir), "--task-id", "t_hard", "--stage", "1"], expect_codes=(2,))
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-run", "--workdir", str(workdir), "--task-id", "t_hard", "--stage", "7", "--result-json", str(p_opt)])
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "advance-gate", "--workdir", str(workdir), "--task-id", "t_hard", "--stage", "7"], expect_codes=(2,))
+
+    # F5: Re-recording upstream stage invalidates downstream stage results and QA verdict
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-run", "--workdir", str(workdir), "--task-id", "t_hard", "--stage", "1", "--result-json", str(p_src)])
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "advance-gate", "--workdir", str(workdir), "--task-id", "t_hard", "--stage", "1"], expect_codes=(0,))
+    st_hard = json.loads((workdir / ".blender_pipeline" / "t_hard" / "state.json").read_text(encoding="utf-8"))
+    assert "audit_asset_optimization" not in st_hard["latest_results"]
+    assert st_hard["stages"]["7"]["status"] == "PENDING"
+
+    # F6 & F7: Pre-export QA passes before stage 9, while final QA requires stage 9 + engine validation
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "advance-gate", "--workdir", str(workdir), "--task-id", "t_hard", "--stage", "2"], expect_codes=(0,))
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-run", "--workdir", str(workdir), "--task-id", "t_hard", "--stage", "7", "--result-json", str(p_opt)])
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "advance-gate", "--workdir", str(workdir), "--task-id", "t_hard", "--stage", "7"], expect_codes=(0,))
+    for ang in ("front", "right", "three_quarter"):
+        run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-visual", "--workdir", str(workdir), "--task-id", "t_hard", "--angle", ang, "--shading", "material", "--image", str(png_file), "--inspected"])
+    q_pre = json.loads(run_cmd([sys.executable, "-B", str(QA_SCRIPT), "--workdir", str(workdir), "--task-id", "t_hard", "--phase", "pre_export"], expect_codes=(0,)).stdout)
+    assert q_pre["verdict"] == "PASS" and q_pre["qa_phase"] == "pre_export"
+    q_fin = json.loads(run_cmd([sys.executable, "-B", str(QA_SCRIPT), "--workdir", str(workdir), "--task-id", "t_hard", "--phase", "final"], expect_codes=(1,)).stdout)
+    assert q_fin["verdict"] == "PARTIAL"
+
+    # F8: Visual freshness check detects stale screenshots recorded before a newer script run
+    st_hard_p = workdir / ".blender_pipeline" / "t_hard" / "state.json"
+    st_hard = json.loads(st_hard_p.read_text(encoding="utf-8"))
+    st_hard["visual_evidence"][0]["recorded_at"] = "2000-01-01T00:00:00+00:00"
+    st_hard_p.write_text(json.dumps(st_hard, indent=2), encoding="utf-8")
+    q_stale = json.loads(run_cmd([sys.executable, "-B", str(QA_SCRIPT), "--workdir", str(workdir), "--task-id", "t_hard", "--phase", "pre_export"], expect_codes=(1,)).stdout)
+    assert any(uv["id"].startswith("QA_VISUAL_EVIDENCE_STALE_") for uv in q_stale["unverified"])
+
+    # F9: Tampered result JSON is caught by SHA-256 integrity verification
+    res_p = workdir / ".blender_pipeline" / "t_hard" / "results" / "stage1_audit_source_model.json"
+    res_p.write_text(res_p.read_text(encoding="utf-8") + " ", encoding="utf-8")
+    q_tamper = json.loads(run_cmd([sys.executable, "-B", str(QA_SCRIPT), "--workdir", str(workdir), "--task-id", "t_hard", "--phase", "pre_export"], expect_codes=(2,)).stdout)
+    assert any(iss["id"] == "QA_RESULT_INTEGRITY_MISMATCH_audit_source_model" for iss in q_tamper["issues"])
+
+    # F10: Export maturity blocks regression and blocks EXPORTED when audit_export_readiness fails
+    p_exp_fail = write_res("p_exp_fail.json", "audit_export_readiness", "inspect", "FAIL", [{"id": "EXP_BAD", "severity": "BLOCKER", "category": "structural", "message": "Bad export"}], {})
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-run", "--workdir", str(workdir), "--task-id", "t_eng", "--stage", "9", "--result-json", str(p_exp_fail)])
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-export-status", "--workdir", str(workdir), "--task-id", "t_eng", "--maturity", "EXPORTED", "--artifact-path", str(png_file)], expect_codes=(2,))
+
+    # F11: Path traversal task_id is rejected
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "init", "--workdir", str(workdir), "--task-id", "../escape", "--task-type", "static_prop", "--profile", "hero_weapon_prop"], expect_codes=(2,))
+    run_cmd([sys.executable, "-B", str(QA_SCRIPT), "--workdir", str(workdir), "--task-id", "../escape"], expect_codes=(2,))
+
+    # F12: Working asset modification invalidates prior audits without re-running any stage
+    work_blend = workdir / "hero.blend"
+    work_blend.write_bytes(b"BLENDER-v1")
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "init", "--workdir", str(workdir), "--task-id", "t_asset", "--task-type", "static_prop", "--profile", "hero_weapon_prop", "--engine", "blend_only", "--working-asset", str(work_blend)])
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-run", "--workdir", str(workdir), "--task-id", "t_asset", "--stage", "1", "--result-json", str(p_src)])
+    work_blend.write_bytes(b"BLENDER-v2-modified")
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "advance-gate", "--workdir", str(workdir), "--task-id", "t_asset", "--stage", "1"], expect_codes=(2,))
+    q_mod = json.loads(run_cmd([sys.executable, "-B", str(QA_SCRIPT), "--workdir", str(workdir), "--task-id", "t_asset"], expect_codes=(2,)).stdout)
+    assert any(iss["id"] == "QA_WORKING_ASSET_MODIFIED_AFTER_AUDIT" for iss in q_mod["issues"])
+
+    # F13: Export maturity prevents skipping EXPORTED before VALIDATED_IN_ENGINE
+    ev_skip = tmp_dir / "skip_ev.log"
+    ev_skip.write_text("engine ok", encoding="utf-8")
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-export-status", "--workdir", str(workdir), "--task-id", "t_asset", "--maturity", "VALIDATED_IN_ENGINE", "--evidence-file", str(ev_skip)], expect_codes=(2,))
+
+    # F14: init refuses to overwrite existing task without --force
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "init", "--workdir", str(workdir), "--task-id", "t_asset", "--task-type", "static_prop", "--profile", "hero_weapon_prop"], expect_codes=(2,))
+
+    # F15: QA distinguishes visual file existence/integrity from effective visual evaluation
+    run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "init", "--workdir", str(workdir), "--task-id", "t_vis", "--task-type", "static_prop", "--profile", "hero_weapon_prop", "--engine", "blend_only"])
+    for stg, rp in ((1, p_src), (7, p_opt), (9, p_exp)):
+        run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-run", "--workdir", str(workdir), "--task-id", "t_vis", "--stage", str(stg), "--result-json", str(rp)])
+    for ang in ("front", "right", "three_quarter"):
+        run_cmd([sys.executable, "-B", str(STATE_SCRIPT), "record-visual", "--workdir", str(workdir), "--task-id", "t_vis", "--angle", ang, "--shading", "material", "--image", str(png_file)])
+    q_uninsp = json.loads(run_cmd([sys.executable, "-B", str(QA_SCRIPT), "--workdir", str(workdir), "--task-id", "t_vis"], expect_codes=(1,)).stdout)
+    assert q_uninsp["verdict"] == "PARTIAL"
+    assert q_uninsp["visual_evidence_verified"] == 3 and q_uninsp["visual_evidence_inspected"] == 0
+    assert any(uv["id"].startswith("QA_VISUAL_NOT_INSPECTED_") for uv in q_uninsp["unverified"])
 
     results.append({"test": "suite_f_portable_qa_gate", "passed": True})
 

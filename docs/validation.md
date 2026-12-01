@@ -61,3 +61,16 @@ The 14 universal tests passed, along with the Full core and Roblox suites in Ble
 In the paired Codex comparison after shrinking the indexes, Router dropped from 307,797 to 287,068 input tokens and from 12/12 to 11/12 required documents. It missed Character Artist in the Unity handoff. A direct character-delivery route and a pre-response coverage check restored 12/12 in the next run, including a confirmed Character Artist read in that scenario. Router input rose to 345,730 tokens (+20.4% from the preceding run). Full, whose package stayed identical for this repetition, read 11/12 documents and used 300,288 input tokens. These are cumulative CLI input counts including cache, with one run per case and no separate initial-context measure.
 
 The coverage follow-up passed all 15 universal tests, including a regression check for required character-delivery links. The Full static suites and packaged Router suite C and MCP payload smoke also passed.
+
+- Pipeline and QA hardening (`skills/blender-director/scripts/pipeline_state.py` and `skills/qa-review/scripts/run_qa_gate.py`):
+  - Stage gates enforce prior active stage completion, exact stage matching for required scripts, result SHA-256 verification, and block `PARTIAL` outcomes.
+  - Re-recording an upstream stage invalidates downstream `latest_results`, resets downstream stage statuses, and clears `latest_qa_verdict`.
+  - Result JSONs, visual captures, and export artifacts/evidence record and verify SHA-256 checksums.
+  - `run_qa_gate.py` separates `--phase pre_export` (Stages 1–8) from `--phase final` (including Stage 9 and `VALIDATED_IN_ENGINE`).
+  - Export maturity blocks regression and blocks `EXPORTED` / engine claims when `audit_export_readiness` is `FAIL`.
+  - Visual evidence replaces matching `(angle, shading, frame)` entries and flags stale captures predating newer Stage 1–7 script runs.
+  - Task persistence validates `task_id` and `script_id`, enforces path containment inside `.blender_pipeline`, and uses atomic JSON writes.
+  - Targeted verification: `python -B tools/build_distribution.py --check`, `test_skills_core_regression.py --only suite_f` on both `dist/full` and `dist/using-blender`, `dist/full/references/pipeline/tests/run_all_tests.py --static-only`, and `tests.test_universal.DistributionTests` all passed. Prior `InstallationTests` (16/16 in `test_universal.py`) passed before the pipeline-only edits and were not re-run.
+- Universal single-command global installation (`install/portable.py`):
+  - Running `python -B install/portable.py install` without `--agent` or `--target` auto-detects installed compatible agents, defaults to Router mode (`using-blender`, preserving 96 specialties), prefers shared `~/.agents/skills` where supported, avoids duplicate registrations across aliases, preserves third-party skills, and supports single-command `status`, `update`, and `uninstall`.
+  - Isolated verification: `tests.test_universal.InstallationTests.test_universal_global_install_detects_agents_and_avoids_duplicates` passed in a temporary `HOME`/`USERPROFILE` without touching the real global installation.

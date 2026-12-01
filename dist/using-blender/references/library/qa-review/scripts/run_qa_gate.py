@@ -11,8 +11,11 @@ PASS | PASS WITH NOTES | PARTIAL | FAIL.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
+import os
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,14 +24,56 @@ SKILLS_ROOT = Path(__file__).resolve().parents[2]
 PROFILES_PATH = SKILLS_ROOT / "references" / "pipeline" / "profiles.json"
 
 DIMENSIONS = ("structural", "geometric", "anatomical", "visual", "functional")
+SAFE_TASK_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
+def _sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def _load_json(p: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
+
+
+def _save_text_atomic(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    tmp_path.write_text(text, encoding="utf-8")
+    os.replace(tmp_path, path)
+
+
+@contextlib.contextmanager
+def _task_lock(tdir: Path):
+    lock_p = tdir / ".lock"
+    with lock_p.open("a+b") as stream:
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                stream.seek(0)
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise ValueError(f"Another pipeline operation is active for '{tdir.name}'.") from exc
+        try:
+            yield
+        finally:
+            if os.name == "nt":
+                import msvcrt
+
+                stream.seek(0)
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
 def _make_issue(
@@ -70,28 +115,46 @@ def _angle_matches(recorded_angles: list[str], required_angle: str) -> bool:
     return False
 
 
-def _resolve_recorded_path(raw: str, tdir: Path, workdir_p: Path) -> Path:
+def _resolve_recorded_path(raw: str, tdir: Path, workdir_p: Path, restrict_to_tdir: bool = False) -> Path:
     if not raw:
         return Path("")
     cand_p = Path(raw)
+    if restrict_to_tdir:
+        if cand_p.is_absolute():
+            return Path("")
+        resolved = (tdir / cand_p).resolve()
+        return resolved if resolved.is_relative_to(tdir.resolve()) else Path("")
     if cand_p.is_absolute():
         return cand_p
     for base in (tdir, workdir_p):
-        cand = base / raw
-        if cand.exists():
+        cand = (base / cand_p).resolve()
+        if cand.is_relative_to(base.resolve()) and cand.exists():
             return cand
-    return tdir / raw
+    cand = (tdir / cand_p).resolve()
+    return cand if cand.is_relative_to(tdir.resolve()) else Path("")
 
 
-def evaluate_qa_gate(workdir: str, task_id: str) -> tuple[dict, str, int]:
+def evaluate_qa_gate(workdir: str, task_id: str, phase: str = "final") -> tuple[dict, str, int]:
+    if not task_id or ".." in task_id or not SAFE_TASK_ID_RE.match(task_id):
+        raise ValueError(f"Unsafe or invalid task_id '{task_id}'")
     workdir_p = Path(workdir).resolve()
-    tdir = workdir_p / ".blender_pipeline" / task_id
+    pipeline_root = (workdir_p / ".blender_pipeline").resolve()
+    tdir = (pipeline_root / task_id).resolve()
+    if not tdir.is_relative_to(pipeline_root) or tdir == pipeline_root:
+        raise ValueError(f"Task directory escapes pipeline root: {tdir}")
     manifest_p = tdir / "manifest.json"
     state_p = tdir / "state.json"
 
     if not manifest_p.is_file() or not state_p.is_file():
         raise FileNotFoundError(f"Missing manifest.json or state.json in {tdir}")
 
+    with _task_lock(tdir):
+        return _evaluate_qa_gate_locked(workdir_p, tdir, task_id, phase, manifest_p, state_p)
+
+
+def _evaluate_qa_gate_locked(
+    workdir_p: Path, tdir: Path, task_id: str, phase: str, manifest_p: Path, state_p: Path
+) -> tuple[dict, str, int]:
     manifest = _load_json(manifest_p)
     state = _load_json(state_p)
     profiles = _load_json(PROFILES_PATH)
@@ -129,18 +192,85 @@ def evaluate_qa_gate(workdir: str, task_id: str) -> tuple[dict, str, int]:
                         )
                     )
 
+    # 1B. Verify tracked working assets were not modified after the latest audit
+    for raw_wa, snap in state.get("working_asset_snapshots", {}).items():
+        if snap.get("exists") and not snap.get("is_dir"):
+            wp = _resolve_recorded_path(raw_wa, tdir, workdir_p)
+            if not wp.is_file():
+                issues.append(
+                    _make_issue(
+                        "QA_WORKING_ASSET_MISSING",
+                        "BLOCKER",
+                        "structural",
+                        "qa_gate",
+                        f"Tracked working asset missing after audit: {wp}",
+                    )
+                )
+            elif "sha256" in snap and not str(snap["sha256"]).startswith("size:"):
+                if _sha256_file(wp) != snap["sha256"]:
+                    issues.append(
+                        _make_issue(
+                            "QA_WORKING_ASSET_MODIFIED_AFTER_AUDIT",
+                            "BLOCKER",
+                            "structural",
+                            "qa_gate",
+                            f"Working asset was modified after prior audit; re-run stage checks: {wp}",
+                        )
+                    )
+
     # 2. Verify required script executions across active stages (excluding stage 8 run_qa_gate itself)
     latest_results = state.get("latest_results", {})
     loaded_script_reports: dict[str, dict] = {}
     req_by_stage = manifest.get("required_scripts_by_stage", {})
 
+    def _load_and_verify_script_report(sid: str, meta: dict) -> dict | None:
+        rpath = _resolve_recorded_path(meta.get("result_file", ""), tdir, workdir_p, restrict_to_tdir=True)
+        if not rpath.is_file():
+            issues.append(
+                _make_issue(
+                    f"QA_CORRUPT_OR_MISSING_RESULT_{sid}",
+                    "BLOCKER",
+                    "structural",
+                    "qa_gate",
+                    f"Recorded result file missing or outside task dir for '{sid}': {meta.get('result_file', '')}",
+                )
+            )
+            return None
+        expected_sha = meta.get("result_sha256", "")
+        if expected_sha and _sha256_file(rpath) != expected_sha:
+            issues.append(
+                _make_issue(
+                    f"QA_RESULT_INTEGRITY_MISMATCH_{sid}",
+                    "BLOCKER",
+                    "structural",
+                    "qa_gate",
+                    f"Result JSON SHA-256 mismatch on disk for '{sid}' (tampered or corrupted).",
+                )
+            )
+            return None
+        rdata = _load_json(rpath)
+        if rdata.get("script") != sid or rdata.get("status") != meta.get("status") or rdata.get("summary_counts") != meta.get("summary_counts"):
+            issues.append(
+                _make_issue(
+                    f"QA_RESULT_METADATA_MISMATCH_{sid}",
+                    "BLOCKER",
+                    "structural",
+                    "qa_gate",
+                    f"State metadata for '{sid}' does not match persisted result JSON.",
+                )
+            )
+            return None
+        return rdata
+
     for s_num in manifest.get("active_stages", []):
+        if phase == "pre_export" and int(s_num) == 9:
+            continue
         s_str = str(s_num)
         for req_sid in req_by_stage.get(s_str, []):
             if req_sid == "run_qa_gate":
                 continue
             meta = latest_results.get(req_sid)
-            if not meta:
+            if not meta or int(meta.get("stage", -1)) != int(s_num):
                 unverified.append(
                     {
                         "id": f"QA_MISSING_REQUIRED_SCRIPT_{req_sid}",
@@ -150,19 +280,9 @@ def evaluate_qa_gate(workdir: str, task_id: str) -> tuple[dict, str, int]:
                     }
                 )
                 continue
-            rpath = tdir / meta.get("result_file", "")
-            if not rpath.is_file():
-                issues.append(
-                    _make_issue(
-                        f"QA_CORRUPT_OR_MISSING_RESULT_{req_sid}",
-                        "BLOCKER",
-                        "structural",
-                        "qa_gate",
-                        f"Recorded result file missing on disk for '{req_sid}': {rpath}",
-                    )
-                )
+            rdata = _load_and_verify_script_report(req_sid, meta)
+            if rdata is None:
                 continue
-            rdata = _load_json(rpath)
             loaded_script_reports[req_sid] = rdata
 
             if not meta.get("script_sha256"):
@@ -200,9 +320,8 @@ def evaluate_qa_gate(workdir: str, task_id: str) -> tuple[dict, str, int]:
     # Also ingest any optional scripts executed even if not strictly required
     for sid, meta in latest_results.items():
         if sid not in loaded_script_reports:
-            rpath = tdir / meta.get("result_file", "")
-            if rpath.is_file():
-                rdata = _load_json(rpath)
+            rdata = _load_and_verify_script_report(sid, meta)
+            if rdata is not None:
                 loaded_script_reports[sid] = rdata
                 for fnd in rdata.get("findings", []):
                     issues.append(
@@ -218,13 +337,40 @@ def evaluate_qa_gate(workdir: str, task_id: str) -> tuple[dict, str, int]:
                         )
                     )
 
-    # 3. Verify visual evidence files on disk and angle coverage
+    # Check stage timestamp ordering (detect out-of-order stale downstream audits)
+    stage_times: list[tuple[int, str, str]] = [
+        (int(meta.get("stage", 0)), sid, str(meta.get("recorded_at", "")))
+        for sid, meta in latest_results.items()
+        if meta.get("recorded_at")
+    ]
+    for stg_a, sid_a, ts_a in stage_times:
+        for stg_b, sid_b, ts_b in stage_times:
+            if stg_a < stg_b and ts_a > ts_b:
+                issues.append(
+                    _make_issue(
+                        f"QA_STALE_STAGE_AUDIT_{sid_b}",
+                        "BLOCKER",
+                        "structural",
+                        "qa_gate",
+                        f"Downstream script '{sid_b}' (stage {stg_b}) predates upstream '{sid_a}' (stage {stg_a}). Re-run downstream audit.",
+                    )
+                )
+
+    # 3. Verify visual evidence files on disk, integrity, freshness, and angle coverage
+    asset_timestamps = [
+        str(meta.get("recorded_at", ""))
+        for meta in latest_results.values()
+        if int(meta.get("stage", 0)) <= 7 and meta.get("recorded_at")
+    ]
+    latest_asset_script_at = max(asset_timestamps) if asset_timestamps else ""
+
     vis_records = state.get("visual_evidence", [])
     valid_angles: list[str] = []
     valid_visual_count = 0
+    inspected_visual_count = 0
     for vrec in vis_records:
         img_rel = vrec.get("image_path", "")
-        img_p = (tdir / img_rel) if img_rel else Path("")
+        img_p = _resolve_recorded_path(img_rel, tdir, workdir_p, restrict_to_tdir=True)
         if not img_rel or not img_p.is_file() or img_p.stat().st_size == 0:
             issues.append(
                 _make_issue(
@@ -232,12 +378,46 @@ def evaluate_qa_gate(workdir: str, task_id: str) -> tuple[dict, str, int]:
                     "BLOCKER",
                     "visual",
                     "qa_gate",
-                    f"Recorded visual evidence file is missing or empty on disk: {img_rel}",
+                    f"Recorded visual evidence file is missing, empty, or outside task dir: {img_rel}",
                 )
             )
-        else:
-            valid_visual_count += 1
-            valid_angles.append(vrec.get("angle", ""))
+            continue
+        rec_size = vrec.get("size_bytes")
+        rec_sha = vrec.get("sha256")
+        if (rec_size is not None and img_p.stat().st_size != int(rec_size)) or (rec_sha and _sha256_file(img_p) != rec_sha):
+            issues.append(
+                _make_issue(
+                    f"QA_VISUAL_FILE_CORRUPT_{vrec.get('angle', 'unknown')}",
+                    "BLOCKER",
+                    "visual",
+                    "qa_gate",
+                    f"Visual evidence file integrity mismatch on disk: {img_rel}",
+                )
+            )
+            continue
+        rec_at = str(vrec.get("recorded_at", ""))
+        if latest_asset_script_at and rec_at and rec_at < latest_asset_script_at:
+            unverified.append(
+                {
+                    "id": f"QA_VISUAL_EVIDENCE_STALE_{str(vrec.get('angle', 'unknown')).upper()}",
+                    "mandatory": True,
+                    "reason": f"Visual evidence for '{vrec.get('angle')}' ({rec_at}) predates latest asset script ({latest_asset_script_at}).",
+                }
+            )
+            continue
+        valid_visual_count += 1
+        is_inspected = bool(vrec.get("inspected", False) or (vrec.get("notes") and str(vrec.get("notes")).strip()))
+        if not is_inspected:
+            unverified.append(
+                {
+                    "id": f"QA_VISUAL_NOT_INSPECTED_{str(vrec.get('angle', 'unknown')).upper()}",
+                    "mandatory": True,
+                    "reason": f"Visual evidence for '{vrec.get('angle')}' exists on disk and is intact, but has no recorded visual inspection/evaluation (--inspected or --notes).",
+                }
+            )
+            continue
+        inspected_visual_count += 1
+        valid_angles.append(vrec.get("angle", ""))
 
     req_angles = manifest.get("required_visual_angles", [])
     for ra in req_angles:
@@ -254,6 +434,8 @@ def evaluate_qa_gate(workdir: str, task_id: str) -> tuple[dict, str, int]:
     exp_maturity = state.get("export_maturity", "NONE")
     exp_records = state.get("export_records", [])
     eng_req = bool(manifest.get("engine_validation_required", False))
+    exp_rep = loaded_script_reports.get("audit_export_readiness")
+    exp_failed = exp_rep is not None and exp_rep.get("status") == "FAIL"
 
     if exp_maturity in ("EXPORTED", "IMPORTED_IN_ENGINE", "VALIDATED_IN_ENGINE"):
         if not exp_records:
@@ -268,9 +450,20 @@ def evaluate_qa_gate(workdir: str, task_id: str) -> tuple[dict, str, int]:
             )
         else:
             last_rec = exp_records[-1]
-            if exp_maturity == "EXPORTED":
-                ap = _resolve_recorded_path(last_rec.get("artifact_path", ""), tdir, workdir_p)
-                if not ap.is_file() or ap.stat().st_size == 0:
+            if exp_failed:
+                contradictions.append(
+                    _make_issue(
+                        "CONTRADICTION_EXPORT_CLAIM_WHILE_READINESS_FAILED",
+                        "BLOCKER",
+                        "functional",
+                        "qa_gate",
+                        f"Export maturity '{exp_maturity}' claimed while audit_export_readiness status is FAIL.",
+                    )
+                )
+            ap_raw = last_rec.get("artifact_path", "")
+            ap = _resolve_recorded_path(ap_raw, tdir, workdir_p)
+            if exp_maturity == "EXPORTED" or ap_raw:
+                if not ap_raw or not ap.is_file() or ap.stat().st_size == 0:
                     contradictions.append(
                         _make_issue(
                             "CONTRADICTION_MISSING_EXPORT_ARTIFACT",
@@ -280,22 +473,40 @@ def evaluate_qa_gate(workdir: str, task_id: str) -> tuple[dict, str, int]:
                             f"Exported artifact missing on disk: {ap}",
                         )
                     )
-            else:
-                evf = _resolve_recorded_path(last_rec.get("evidence_file", ""), tdir, workdir_p)
-                exp_rep = loaded_script_reports.get("audit_export_readiness")
-                exp_failed = exp_rep is not None and exp_rep.get("status") == "FAIL"
-                if not evf.is_file() or evf.stat().st_size == 0 or exp_failed:
+                elif last_rec.get("artifact_sha256") and _sha256_file(ap) != last_rec["artifact_sha256"]:
+                    contradictions.append(
+                        _make_issue(
+                            "CONTRADICTION_EXPORT_ARTIFACT_TAMPERED",
+                            "BLOCKER",
+                            "functional",
+                            "qa_gate",
+                            f"Exported artifact SHA-256 mismatch on disk: {ap}",
+                        )
+                    )
+            if exp_maturity in ("IMPORTED_IN_ENGINE", "VALIDATED_IN_ENGINE"):
+                evf = _resolve_recorded_path(last_rec.get("evidence_file", ""), tdir, workdir_p, restrict_to_tdir=True)
+                if not evf.is_file() or evf.stat().st_size == 0:
                     contradictions.append(
                         _make_issue(
                             "CONTRADICTION_UNVERIFIED_ENGINE_CLAIM",
                             "BLOCKER",
                             "functional",
                             "qa_gate",
-                            f"Claimed '{exp_maturity}' without valid engine evidence file on disk or while export readiness failed.",
+                            f"Claimed '{exp_maturity}' without valid engine evidence file on disk.",
+                        )
+                    )
+                elif last_rec.get("evidence_sha256") and _sha256_file(evf) != last_rec["evidence_sha256"]:
+                    contradictions.append(
+                        _make_issue(
+                            "CONTRADICTION_EXPORT_EVIDENCE_TAMPERED",
+                            "BLOCKER",
+                            "functional",
+                            "qa_gate",
+                            f"Engine evidence file SHA-256 mismatch on disk: {evf}",
                         )
                     )
 
-    if eng_req and exp_maturity != "VALIDATED_IN_ENGINE":
+    if phase != "pre_export" and eng_req and exp_maturity != "VALIDATED_IN_ENGINE":
         unverified.append(
             {
                 "id": "QA_ENGINE_VALIDATION_NOT_EXECUTED",
@@ -468,6 +679,7 @@ def evaluate_qa_gate(workdir: str, task_id: str) -> tuple[dict, str, int]:
         "schema_version": "1.0.0",
         "generated_at": _now_iso(),
         "task_id": task_id,
+        "qa_phase": phase,
         "task_type": manifest.get("task_type"),
         "profile": manifest.get("profile"),
         "engine": manifest.get("engine"),
@@ -476,6 +688,7 @@ def evaluate_qa_gate(workdir: str, task_id: str) -> tuple[dict, str, int]:
         "summary_counts": counts,
         "mandatory_unverified_count": len(mandatory_unverified),
         "visual_evidence_verified": valid_visual_count,
+        "visual_evidence_inspected": inspected_visual_count,
         "dimensions": dim_breakdown,
         "contradictions": contradictions,
         "issues": all_issues,
@@ -488,12 +701,12 @@ def evaluate_qa_gate(workdir: str, task_id: str) -> tuple[dict, str, int]:
     md_lines = [
         f"# QA Verdict: `{task_id}`",
         "",
-        f"- **Result:** **`{verdict}`**",
+        f"- **Result:** **`{verdict}`** (`{phase}`)",
         f"- **Task Type / Profile / Engine:** `{manifest.get('task_type')}` / `{manifest.get('profile')}` / `{manifest.get('engine')}`",
         f"- **Export Maturity:** `{exp_maturity}`",
         f"- **Counts:** BLOCKER=`{counts['BLOCKER']}`, MAJOR=`{counts['MAJOR']}`, MINOR=`{counts['MINOR']}`, NOTE=`{counts['NOTE']}` | Mandatory Unverified=`{len(mandatory_unverified)}`",
         f"- **Scripts Consolidated:** `{', '.join(qa_report['scripts_audited']) or 'NONE'}`",
-        f"- **Visual Evidence Verified on Disk:** `{valid_visual_count}` file(s) (`{', '.join(valid_angles) or 'NONE'}`)",
+        f"- **Visual Evidence Verified on Disk:** `{valid_visual_count}` file(s) | **Inspected:** `{inspected_visual_count}` (`{', '.join(valid_angles) or 'NONE'}`)",
         "",
         "## Quality Dimensions",
         "| Dimension | Status | Blocker | Major | Minor | Note |",
@@ -526,18 +739,19 @@ def evaluate_qa_gate(workdir: str, task_id: str) -> tuple[dict, str, int]:
 
     md_text = "\n".join(md_lines) + "\n"
 
-    # Persist reports & update state.json
-    (tdir / "qa_report.json").write_text(json.dumps(qa_report, indent=2, ensure_ascii=False), encoding="utf-8")
-    (tdir / "qa_report.md").write_text(md_text, encoding="utf-8")
+    # Persist reports & update state.json atomically
+    _save_text_atomic(tdir / "qa_report.json", json.dumps(qa_report, indent=2, ensure_ascii=False))
+    _save_text_atomic(tdir / "qa_report.md", md_text)
 
     state["latest_qa_verdict"] = {
         "verdict": verdict,
+        "qa_phase": phase,
         "summary_counts": counts,
         "mandatory_unverified_count": len(mandatory_unverified),
         "generated_at": qa_report["generated_at"],
     }
     state["updated_at"] = _now_iso()
-    state_p.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+    _save_text_atomic(state_p, json.dumps(state, indent=2, ensure_ascii=False))
 
     return qa_report, md_text, exit_code
 
@@ -546,10 +760,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Independent executable QA Gate.")
     parser.add_argument("--workdir", required=True)
     parser.add_argument("--task-id", required=True)
+    parser.add_argument("--phase", default="final", choices=["pre_export", "final"])
     parser.add_argument("--format", default="json", choices=["json", "markdown"])
     args = parser.parse_args()
 
-    qa_report, md_text, exit_code = evaluate_qa_gate(args.workdir, args.task_id)
+    try:
+        qa_report, md_text, exit_code = evaluate_qa_gate(args.workdir, args.task_id, phase=args.phase)
+    except ValueError as err:
+        print(f"Error: {err}", file=sys.stderr)
+        return 2
     if args.format == "markdown":
         print(md_text)
     else:

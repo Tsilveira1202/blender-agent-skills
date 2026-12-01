@@ -4,7 +4,21 @@ Python 3.11+ is required for the portable installer. Start with Router. Use Full
 
 ## Install
 
-Run from the checkout after the generated bundles are present. This example uses a new project-local discovery path. Commands work in PowerShell, Bash and zsh when Python is available as `python`. Use `python3` where appropriate.
+Run from the checkout after the generated bundles are present. For universal non-interactive global installation across all detected compatible agents (using Router mode `using-blender` by default, shared `~/.agents/skills` where supported, and no duplicate registrations), run:
+
+```text
+python -B install/portable.py install
+```
+
+Equivalent maintenance commands for all managed global installations:
+
+```text
+python -B install/portable.py status
+python -B install/portable.py update
+python -B install/portable.py uninstall
+```
+
+For an explicit project-local discovery path (PowerShell, Bash and zsh when Python is available as `python`; use `python3` where appropriate):
 
 ```text
 python -B install/portable.py detect

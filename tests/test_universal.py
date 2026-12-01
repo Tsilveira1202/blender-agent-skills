@@ -59,7 +59,9 @@ class DistributionTests(TemporaryWorkspace):
             if digest(router_copy.read_bytes()) != checksum:
                 router_changes.add(relative)
         maintained_scripts = {
+            "blender-director/scripts/pipeline_state.py",
             "blender-director/scripts/prepare_mcp_script.py",
+            "qa-review/scripts/run_qa_gate.py",
             "references/pipeline/tests/test_skills_core_regression.py",
         }
         self.assertEqual(full_changes, {"dream-weirdcore-style/SKILL.md"} | maintained_scripts)
@@ -97,6 +99,22 @@ class DistributionTests(TemporaryWorkspace):
         for specialist in required:
             with self.subTest(specialist=specialist):
                 self.assertIn(f"(library/{specialist}/specialist.md)", route)
+
+    def test_planning_reader_returns_source_excerpts_with_less_text(self):
+        cases = json.loads((ROOT / "benchmarks/cases.json").read_bytes())
+        names = dict.fromkeys(name for case in cases if case["id"] in {"fingers", "socket", "multidiscipline"}
+                              for name in case["required"])
+        output = self.command(ROUTER / "scripts/read-plan.py", *names)
+        full_size = 0
+        for name in names:
+            relative = f"{build.LIBRARY}/{name}/specialist.md"
+            with self.subTest(specialist=name):
+                self.assertIn(f"# Source: {relative}", output)
+                full_size += (ROUTER / relative).stat().st_size
+        for content in ("Animation-Ready Requirements", "audit_deformation.py", "check_mesh_clearance.py",
+                        "run_qa_gate.py", "VALIDATED_IN_ENGINE"):
+            self.assertIn(content, output)
+        self.assertLess(len(output.encode("utf-8")), full_size)
 
     def test_yaml_validation_and_unsafe_links(self):
         front = "---\nname: test\nmetadata:\n  author: Example\ndescription: >-\n  A folded\n  description\n---\n"
@@ -275,6 +293,50 @@ class InstallationTests(TemporaryWorkspace):
         with installer.exclusive_lock(self.root.state):
             self.assertIn("Another installer", self.command("install", code=1))
         self.assertFalse(self.target.exists())
+
+    def test_universal_global_install_detects_agents_and_avoids_duplicates(self):
+        fake_home = self.work / "fake_home"
+        (fake_home / ".codex").mkdir(parents=True)
+        (fake_home / ".gemini/config/skills").mkdir(parents=True)
+        (fake_home / ".cursor").mkdir(parents=True)
+        other = fake_home / ".claude/skills/other-skill/SKILL.md"
+        other.parent.mkdir(parents=True)
+        other.write_text("third party", encoding="utf-8")
+        env = {**os.environ, "HOME": str(fake_home), "USERPROFILE": str(fake_home)}
+
+        def run_global(*args):
+            proc = subprocess.run(
+                [sys.executable, "-B", str(ROOT / "install/portable.py"), *args],
+                text=True,
+                encoding="utf-8",
+                capture_output=True,
+                cwd=self.work,
+                env=env,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            return json.loads(proc.stdout)
+
+        installed = run_global("install")
+        self.assertTrue(installed["universal_global"])
+        self.assertEqual(installed["mode"], "router")
+        targets = {Path(item["target"]) for item in installed["targets"]}
+        self.assertEqual(targets, {fake_home / ".agents/skills", fake_home / ".claude/skills"})
+        self.assertTrue((fake_home / ".agents/skills/using-blender/SKILL.md").is_file())
+        self.assertEqual(len(json.loads((fake_home / ".agents/skills/using-blender/references/catalog.json").read_bytes())), 96)
+        self.assertFalse((fake_home / ".gemini/config/skills/using-blender").exists())
+        self.assertFalse((fake_home / ".cursor/skills/using-blender").exists())
+        self.assertTrue((fake_home / ".claude/skills/using-blender/SKILL.md").is_file())
+        self.assertEqual(other.read_text(encoding="utf-8"), "third party")
+
+        status = run_global("status")
+        self.assertEqual(len(status["targets"]), 2)
+        updated = run_global("update")
+        self.assertTrue(all(not item["changed"] for item in updated["targets"]))
+        removed = run_global("uninstall")
+        self.assertTrue(all(item["changed"] for item in removed["targets"]))
+        self.assertFalse((fake_home / ".agents/skills/using-blender").exists())
+        self.assertFalse((fake_home / ".claude/skills/using-blender").exists())
+        self.assertEqual(other.read_text(encoding="utf-8"), "third party")
 
 
 if __name__ == "__main__":

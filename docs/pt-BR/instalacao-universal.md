@@ -2,6 +2,24 @@
 
 O instalador portátil usa Python 3.11 ou posterior. Comece pelo Router. Use Full para comparar arquiteturas ou atender um cliente que precise descobrir cada especialidade individualmente.
 
+## Instalação global universal (comando único)
+
+Para instalar globalmente em todos os agentes compatíveis detectados de forma não interativa (modo Router `using-blender` como padrão, usando o diretório compartilhado `~/.agents/skills` quando suportado e evitando registros duplicados):
+
+```text
+python -B install/portable.py install
+```
+
+Comandos equivalentes de manutenção global automática:
+
+```text
+python -B install/portable.py status
+python -B install/portable.py update
+python -B install/portable.py uninstall
+```
+
+## Instalação isolada por projeto ou destino explícito
+
 ```text
 python -B install/portable.py detect
 python -B install/portable.py install --mode router --target .test_tmp/blender-demo/.agents/skills --dry-run

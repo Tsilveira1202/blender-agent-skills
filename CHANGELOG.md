@@ -6,6 +6,9 @@
 - Made `prepare_mcp_script.py --action emit-mcp` write UTF-8 when piping its payload to another process.
 - Reduced repetition in the Router's category indexes and guided agents toward current-stage references and specific script parameters.
 - Added direct routes for character delivery and a check for unread required specialists before responding.
+- Added `router/scripts/read-plan.py` for compact read-only planning excerpts across selected specialists.
+- Hardened `pipeline_state.py` and `run_qa_gate.py`: strict stage-gate ordering, downstream and working-asset audit invalidation, SHA-256 result/evidence integrity checks, `--phase {pre_export,final}` QA separation, export-maturity prerequisite guards, visual freshness + explicit inspection verification (`--inspected` / `--notes`), non-overwrite `init` protection, and exclusive `.lock` concurrency control.
+- Made universal non-interactive global installation the default of `install/portable.py` (`python -B install/portable.py install`), auto-detecting compatible agents, defaulting to Router mode (`using-blender` with 96 specialties), deduplicating shared roots (`~/.agents/skills`), preserving third-party skills, and supporting single-command `status`/`update`/`uninstall`.
 
 ## 0.1.0-alpha · 2026-12-01
 

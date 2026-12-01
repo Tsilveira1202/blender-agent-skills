@@ -270,6 +270,7 @@ def distributions(root):
         "references/operations.md": (router / "operations.md").read_bytes(),
         "references/character-delivery.md": (router / "character-delivery.md").read_bytes(),
         "scripts/probe.py": (router / "scripts/probe.py").read_bytes(),
+        "scripts/read-plan.py": (router / "scripts/read-plan.py").read_bytes(),
         **{f"{LIBRARY}/{path}": data for path, data in library.items()},
         **{f"references/indexes/{category}.md": index_body(category, catalog) for category in categories},
     }

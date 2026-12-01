@@ -326,6 +326,75 @@ def agent_paths(agent, scope, project):
     return target, [path for path in paths if path != target]
 
 
+def detect_global_agents(home=None):
+    profile = safe_location(home or Path.home())
+    detected = {}
+    for agent, (local, user, aliases) in TARGETS.items():
+        exe_candidates = [agent, "agy" if agent == "antigravity" else agent.split("-")[0]]
+        executables = [name for name in dict.fromkeys(exe_candidates) if shutil.which(name)]
+        roots = []
+        if user:
+            roots.append(user)
+            roots.append(Path(user).parts[0])
+        if local and local != ".agents/skills":
+            roots.append(local)
+            roots.append(Path(local).parts[0])
+        for alias in aliases:
+            if alias != ".agents/skills":
+                roots.append(alias)
+        existing_roots = sorted(
+            str(profile / rel) for rel in dict.fromkeys(roots) if (profile / rel).exists()
+        )
+        if executables or existing_roots:
+            detected[agent] = {
+                "executables": executables,
+                "existing_roots": existing_roots,
+                "supports_shared_agents": ".agents/skills" in (local, user, *aliases),
+                "user_root": str(profile / user) if user else None,
+            }
+    return detected
+
+
+def universal_global_targets(home=None, action="install"):
+    profile = safe_location(home or Path.home())
+    detected = detect_global_agents(profile)
+    targets = []
+    covered_agents = []
+    shared = profile / ".agents/skills"
+    shared_supported_by = [agent for agent, info in detected.items() if info["supports_shared_agents"]]
+    if shared_supported_by or not detected:
+        targets.append((shared, shared_supported_by or ["universal"]))
+        covered_agents.extend(shared_supported_by)
+    for agent, info in detected.items():
+        if agent in covered_agents:
+            continue
+        _, _, aliases = TARGETS[agent]
+        selected_paths = {t for t, _ in targets}
+        if any((profile / alias) in selected_paths for alias in aliases):
+            for t, ags in targets:
+                if any((profile / alias) == t for alias in aliases):
+                    ags.append(agent)
+            covered_agents.append(agent)
+            continue
+        user_root = info["user_root"]
+        if user_root:
+            targets.append((Path(user_root), [agent]))
+            covered_agents.append(agent)
+    if action in ("update", "uninstall", "status", "recover"):
+        known_roots = {shared}
+        for _, user, _ in TARGETS.values():
+            if user:
+                known_roots.add(profile / user)
+        selected_paths = {t for t, _ in targets}
+        for root in sorted(known_roots):
+            if root in selected_paths:
+                continue
+            state_dir = root.parent / f".{root.name}.{PACKAGE}"
+            if (state_dir / "receipt.json").is_file() or (state_dir / "pending.json").is_file():
+                targets.append((root, ["managed"]))
+    return detected, targets
+
+
 def detect_agents(project):
     return {
         agent: {"existing_roots": sorted(str(path) for path in set(agent_paths(agent, "project", project)[1]
@@ -389,29 +458,59 @@ def run(installation, args):
     return installation.begin(current, desired, sources, args.dry_run)
 
 
+def run_target(installation, args):
+    return run(installation, args)
+
+
+def run_universal_global(args):
+    detected, targets = universal_global_targets(action=args.action)
+    if args.action == "install" and args.mode is None:
+        args.mode = "router"
+    results = []
+    for target, agents in targets:
+        install = Installation(target, [])
+        if args.dry_run or args.action == "status":
+            res = run(install, args)
+        else:
+            install.state.mkdir(parents=True, exist_ok=True)
+            with exclusive_lock(install.state):
+                res = run(install, args)
+        results.append({"target": str(target), "agents": agents, **res})
+    return {
+        "universal_global": True,
+        "mode": args.mode or "router",
+        "detected_agents": sorted(detected),
+        "targets": results,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("detect", "status", "install", "update", "uninstall", "rollback", "recover"))
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--agent", choices=sorted(TARGETS))
     group.add_argument("--target", type=Path, help="Exact discovery root, checked independently of agent defaults.")
-    parser.add_argument("--scope", choices=("project", "global"), default="project")
+    parser.add_argument("--scope", choices=("project", "global"), default=None)
     parser.add_argument("--project", type=Path, default=Path.cwd())
     parser.add_argument("--bundle", type=Path)
     parser.add_argument("--mode", choices=("router", "full"))
     parser.add_argument("--transaction", help="Committed operation ID for rollback.")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    if args.action != "detect" and not (args.agent or args.target):
-        parser.error("specify --agent or --target")
     if args.action == "rollback" and not args.transaction:
         parser.error("rollback requires --transaction")
+    if args.action == "rollback" and not (args.agent or args.target):
+        parser.error("rollback requires --agent or --target")
     try:
         project = safe_location(args.project)
         if args.action == "detect":
-            result = detect_agents(project)
-        else:
-            target, others = (args.target, []) if args.target else agent_paths(args.agent, args.scope, project)
+            result = {
+                "project": detect_agents(project),
+                "global": detect_global_agents(),
+            }
+        elif args.agent or args.target:
+            scope = args.scope or "project"
+            target, others = (args.target, []) if args.target else agent_paths(args.agent, scope, project)
             install = Installation(target, others)
             if args.dry_run or args.action == "status":
                 result = run(install, args)
@@ -419,6 +518,11 @@ def main():
                 install.state.mkdir(parents=True, exist_ok=True)
                 with exclusive_lock(install.state):
                     result = run(install, args)
+        else:
+            scope = args.scope or "global"
+            if scope != "global":
+                parser.error("specify --agent or --target for project scope")
+            result = run_universal_global(args)
         print(json_bytes(result).decode("utf-8"), end="")
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
         print(exc, file=sys.stderr)

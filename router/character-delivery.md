@@ -15,3 +15,5 @@ For a handoff spanning several production stages, open the specialist links for 
 For engine delivery, open [Unity Export](library/unity-export/specialist.md), [Godot Export](library/godot-export/specialist.md), [Unreal Export](library/unreal-export/specialist.md) or [Roblox Export](library/roblox-export/specialist.md) according to the target. Use its import checklist to identify the checks and evidence required in the engine.
 
 Use these links for routing the listed stages. Consult the category indexes when the work introduces another specialist need.
+
+For a read-only plan, pass the selected names in one call to [read-plan.py](../scripts/read-plan.py). For example, a full Unity character delivery with rig, clips, budget and independent QA uses `blender-director character-artist rigging animation asset-optimization qa-review export-pipeline unity-export`. The output contains excerpts from each selected specialist. Consult a target checklist section when the plan needs a detail beyond those excerpts.
