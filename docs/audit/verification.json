@@ -1,5 +1,7 @@
 {
   "date": "2026-12-01",
+  "validated_implementation": "ac07a32d1f5f62cbc068fc4ed76d16c5e148b112",
+  "disposition": "validation closed for controlled field testing",
   "universal_tests_passed": 14,
   "legacy_installer_scenarios_passed": 10,
   "upstream": {
@@ -32,8 +34,24 @@
       "other_visible_skills": 113
     },
     "cli_activation": {
-      "attempts": 2,
-      "outcome": "shell reads blocked by Windows execution policy"
+      "initial_shell_failures": {
+        "elevated": "runtime provisioning service unavailable",
+        "unelevated": "registered Core process has no package identity"
+      },
+      "verified_backend": "Windows MXC read-only",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "low",
+      "paired_cases": ["fingers", "socket", "multidiscipline"],
+      "external_enabled_in_test_projects": 0,
+      "router_automatic_activations": 3,
+      "required_documents": 12,
+      "router_documents_read": 12,
+      "full_documents_read": 10,
+      "router_total_input_tokens": 307797,
+      "full_total_input_tokens": 246815,
+      "router_shell_calls": 14,
+      "full_shell_calls": 21,
+      "initial_context_tokens_measured_separately": false
     },
     "manual_forward_test": {
       "scenario": "fingers",
@@ -48,7 +66,16 @@
       "addon": "2.0",
       "protocol": 16,
       "inspection": "pass",
-      "bundled_audit": "automatic approval review rejected live execution"
+      "initial_live_session_outcome": "automatic approval review stopped execution",
+      "disposable_instance": {
+        "script": "audit_source_model",
+        "ast_safe_mode": true,
+        "mcp_safe_mode": true,
+        "status": "PASS",
+        "mesh_count": 1,
+        "total_triangles": 12,
+        "scene_sha256_unchanged": true
+      }
     },
     "router_core_pass": [
       "suite_a",
@@ -69,6 +96,13 @@
       "expected_status": "PASS",
       "reproduced_on_original": true
     }
+  },
+  "antigravity": {
+    "cli_version": "1.5.15",
+    "router_listed_in_workspace": true,
+    "legacy_global_skills_in_referenced_directory": 96,
+    "legacy_blender_skills_visible_in_cli": true,
+    "isolated_comparison": "stopped after discovery; no model or validator run"
   },
   "structural_benchmark": {
     "scenarios": 46,

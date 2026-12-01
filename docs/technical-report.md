@@ -20,7 +20,7 @@ New implementation files are under `router/`, `tools/`, `tests/`, `benchmarks/`,
 
 ## Verification and release risk
 
-The [evidence](validation.md) records the commands, scoped compatibility and per-suite outcomes. Live Codex discovery returned 1 Router and 96 Full project entries. Skills CLI independently copied the complete Router with integrity verification. The structural metadata fell by 97.7% and the 46 scenarios are ready for paired execution. One explicit-entrypoint Router scenario was checked independently. The live MCP responded to inspection. Precise context savings inside client sessions, cross-client activation, engine-side import and validator execution on a live MCP scene remain unverified.
+The [evidence](validation.md) records the commands, compatibility and per-suite outcomes. Codex project discovery returned 1 Router and 96 Full entries. Skills CLI copied the Router with integrity verification. Raw discovery metadata fell by 97.7%. In three paired Codex planning cases, Router activated automatically in all three and consulted 12/12 required documents. Full consulted 10/12. Router accumulated 24.7% more input tokens despite fewer shell calls in this sample. One bundled source audit passed via Blender MCP with Safe Mode in a disposable instance. The Antigravity CLI listed the Router alongside global legacy skills. Its isolated activation and initial-context comparison, other clients' activation, and engine-side delivery remain unverified.
 
 The original accessory-fitting suite C returned `PARTIAL` under Windows Blender 5.3.0 on both the baseline and migration. The original thresholds and validators are preserved. Another inherited portability issue surfaced when stdout used the Windows system code page for MCP payloads. Use UTF-8 mode or `--out` when consuming a payload programmatically. See the [known outcomes](validation.md), [manual procedure](../benchmarks/README.md) and [update and recovery guide](install.md).
 
@@ -28,6 +28,6 @@ Independent review identified Windows line-ending distortion in the baseline inv
 
 ## Roadmap
 
-- **0.2.0-alpha** — Diagnose the baseline Blender 5.3 accessory fixture, strengthen security and QA, and verify live MCP and real engine-side import.
+- **0.2.0-alpha** — Diagnose the baseline Blender 5.3 accessory fixture, strengthen security and QA, and broaden live MCP and engine-side import verification.
 - **0.3.0-alpha** — Expand paired client evaluations and optional integrations after field results.
 - **1.0.0** — Require platform and client acceptance evidence and verified delivery procedures.

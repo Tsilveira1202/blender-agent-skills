@@ -6,4 +6,6 @@ Architecture: `skills/` is canonical. Router distribution embeds the hierarchy i
 
 Completed the source audit, research, Router and Full generation, portable installation, automated tests, Windows verification, benchmark fixtures, bilingual documentation and independent review. All 14 universal tests passed. The original suite C on Blender 5.3.0 remains a known baseline failure.
 
-Resume with [validation](validation.md) and the [technical report](technical-report.md). Cross-client sessions, paired model evaluation, live validator execution and engine-side delivery remain pending. Test these in authorized disposable environments. Publication and global migration require explicit authorization.
+Validation for `0.1.0-alpha` is closed and the release is ready for controlled field testing. The [validation record](validation.md) consolidates the paired Codex planning sessions, the disposable Blender MCP result and the Antigravity discovery limitation. Engine-side acceptance, isolated Antigravity context and activation, and other client sessions are outside the completed scope.
+
+The implementation remains at `ac07a32d1f5f62cbc068fc4ed76d16c5e148b112`. See the [release and publication record](release/0.1.0-alpha.md) for the reviewed bundle manifests and publication boundary. The public transfer and any release or global migration require explicit authorization.

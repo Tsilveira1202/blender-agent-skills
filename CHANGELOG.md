@@ -6,7 +6,7 @@
 - Added an independent Python installer with project/global path selection, SHA-256 receipts, reversible mode switching, retained backups and interruption recovery.
 - Added the baseline inventory, a Windows/Linux/macOS CI matrix, isolated architecture tests, and a 46-case routing benchmark.
 - Corrected the preexisting optional relationship `surreal-mood` to `dream-surreal-mood`. Preserved all pipeline script bytes and profiles.
-- Recorded the upstream accessory-fitting synthetic regression on Blender 5.3.0 and the current limitations of real client activation testing.
+- Closed validation for controlled field testing after three paired Codex scenarios and one isolated Blender MCP audit with Safe Mode. Recorded the inherited accessory-fitting failure on Blender 5.3.0 and the limits of Antigravity discovery, token measurement and engine validation.
 
 All notable changes to the **blender-skills** distribution package will be documented in this file.
 
