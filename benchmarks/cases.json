@@ -1,0 +1,539 @@
+[
+  {
+    "id": "simple-mesh",
+    "prompt": "Modele um bloco simples no Blender com dimensões precisas e origem pronta para uso.",
+    "required": [
+      "blender-director",
+      "blender-modeler"
+    ],
+    "optional": [
+      "prop-artist"
+    ]
+  },
+  {
+    "id": "complex-model",
+    "prompt": "Modele no Blender um painel mecânico com chanfros, encaixes e avaliação da topologia.",
+    "required": [
+      "blender-director",
+      "hard-surface",
+      "blender-modeler"
+    ],
+    "optional": [
+      "asset-optimization"
+    ]
+  },
+  {
+    "id": "prop",
+    "prompt": "Crie uma lanterna antiga como prop independente no Blender, sem armature nem encaixe.",
+    "required": [
+      "blender-director",
+      "prop-artist"
+    ],
+    "optional": [
+      "materials"
+    ]
+  },
+  {
+    "id": "vehicle",
+    "prompt": "Crie carro urbano modular no Blender, com pivôs prontos para rodas e portas.",
+    "required": [
+      "blender-director",
+      "vehicle-artist"
+    ],
+    "optional": [
+      "hard-surface",
+      "blender-modeler"
+    ]
+  },
+  {
+    "id": "sculpt",
+    "prompt": "Esculpa rugas e cicatrizes no rosto de um personagem já bloqueado no Blender.",
+    "required": [
+      "blender-director",
+      "sculpting"
+    ],
+    "optional": [
+      "character-artist"
+    ]
+  },
+  {
+    "id": "retopo",
+    "prompt": "Refaça a topologia da malha de um rosto esculpido para animação no Blender.",
+    "required": [
+      "blender-director",
+      "retopology"
+    ],
+    "optional": [
+      "character-artist",
+      "uv-workflow"
+    ]
+  },
+  {
+    "id": "character",
+    "prompt": "Modele o corpo e a face de uma heroína no Blender com loops faciais animáveis.",
+    "required": [
+      "blender-director",
+      "character-artist"
+    ],
+    "optional": [
+      "retopology"
+    ]
+  },
+  {
+    "id": "creature",
+    "prompt": "Bloqueie uma criatura quadrúpede alienígena com anatomia e locomoção plausíveis no Blender.",
+    "required": [
+      "blender-director",
+      "creature-artist"
+    ],
+    "optional": [
+      "rigging"
+    ]
+  },
+  {
+    "id": "hair",
+    "prompt": "Prepare hair cards de um personagem de jogo no Blender e inspecione a silhueta.",
+    "required": [
+      "blender-director",
+      "hair-groom"
+    ],
+    "optional": [
+      "texture-workflow",
+      "character-artist"
+    ]
+  },
+  {
+    "id": "rig",
+    "prompt": "Monte um armature humanoide IK/FK no Blender a partir de uma malha existente.",
+    "required": [
+      "blender-director",
+      "rigging"
+    ],
+    "optional": [
+      "character-artist"
+    ]
+  },
+  {
+    "id": "fingers",
+    "prompt": "Os dedos de uma mão rigada no Blender entortam quando fecho o punho. Valide pesos e deformações.",
+    "required": [
+      "blender-director",
+      "rigging"
+    ],
+    "optional": [
+      "animation"
+    ]
+  },
+  {
+    "id": "deformation",
+    "prompt": "Audite alongamento de arestas nas poses extremas do braço no Blender.",
+    "required": [
+      "blender-director",
+      "rigging"
+    ],
+    "optional": [
+      "qa-review"
+    ]
+  },
+  {
+    "id": "skinning",
+    "prompt": "Corrija vazamento de influência entre as pernas do personagem no Blender.",
+    "required": [
+      "blender-director",
+      "rigging"
+    ],
+    "optional": [
+      "qa-review"
+    ]
+  },
+  {
+    "id": "socket",
+    "prompt": "A mochila flutua no ombro de um personagem no Blender. Alinhe o socket e meça a folga.",
+    "required": [
+      "blender-director",
+      "accessory-fitting"
+    ],
+    "optional": [
+      "rigging"
+    ]
+  },
+  {
+    "id": "sword",
+    "prompt": "Ajuste uma espada fictícia no punho da personagem Blender e valide interpenetração em poses.",
+    "required": [
+      "blender-director",
+      "accessory-fitting"
+    ],
+    "optional": [
+      "rigging",
+      "animation"
+    ]
+  },
+  {
+    "id": "game-weapon",
+    "prompt": "Modele um blaster futurista fictício como prop visual de jogo no Blender, sem partes funcionais ou suporte ao personagem.",
+    "required": [
+      "blender-director",
+      "hard-surface"
+    ],
+    "optional": [
+      "prop-artist",
+      "materials"
+    ]
+  },
+  {
+    "id": "equipment",
+    "prompt": "Integre um capacete e um escudo como acessórios removíveis de um rig de jogo no Blender.",
+    "required": [
+      "blender-director",
+      "accessory-fitting"
+    ],
+    "optional": [
+      "rigging",
+      "animation"
+    ]
+  },
+  {
+    "id": "cloth",
+    "prompt": "No Blender, teste a simulação de uma capa presa aos ombros de um personagem em movimento.",
+    "required": [
+      "blender-director",
+      "cloth-sim"
+    ],
+    "optional": [
+      "animation",
+      "accessory-fitting"
+    ]
+  },
+  {
+    "id": "walk",
+    "prompt": "Crie um ciclo de caminhada no Blender com verificação de deslizamento do pé.",
+    "required": [
+      "blender-director",
+      "animation"
+    ],
+    "optional": [
+      "rigging"
+    ]
+  },
+  {
+    "id": "retarget",
+    "prompt": "Retargete uma caminhada para outro humanoide no Blender e valide a deformação do novo rig.",
+    "required": [
+      "blender-director",
+      "animation",
+      "rigging"
+    ],
+    "optional": [
+      "qa-review"
+    ]
+  },
+  {
+    "id": "material",
+    "prompt": "Faça um material de metal pintado com desgaste procedural no Blender.",
+    "required": [
+      "blender-director",
+      "materials"
+    ],
+    "optional": [
+      "lookdev"
+    ]
+  },
+  {
+    "id": "texture",
+    "prompt": "Prepare atlas, bake de normal e AO para um prop Blender.",
+    "required": [
+      "blender-director",
+      "texture-workflow"
+    ],
+    "optional": [
+      "uv-workflow",
+      "materials"
+    ]
+  },
+  {
+    "id": "uv",
+    "prompt": "Corrija sobreposição UV e densidade de texel de um asset Blender.",
+    "required": [
+      "blender-director",
+      "uv-workflow"
+    ],
+    "optional": [
+      "texture-workflow"
+    ]
+  },
+  {
+    "id": "lighting",
+    "prompt": "Ilumine um cenário de terror no Blender com contraluz e névoa, mantendo a leitura da cena.",
+    "required": [
+      "blender-director",
+      "lighting"
+    ],
+    "optional": [
+      "horror-style",
+      "camera-cinematography"
+    ]
+  },
+  {
+    "id": "render",
+    "prompt": "Renderize e faça o grade final de uma câmera Blender que já está pronta.",
+    "required": [
+      "blender-director",
+      "rendering",
+      "compositing"
+    ],
+    "optional": [
+      "lookdev"
+    ]
+  },
+  {
+    "id": "environment",
+    "prompt": "Modele um kit modular de cenário no Blender e organize a cena para streaming.",
+    "required": [
+      "blender-director",
+      "environment-artist",
+      "scene-assembly"
+    ],
+    "optional": [
+      "set-dressing"
+    ]
+  },
+  {
+    "id": "vegetation",
+    "prompt": "Crie árvores em Blender para jogo com cards de folhagem e variações de canopy.",
+    "required": [
+      "blender-director",
+      "vegetation-artist"
+    ],
+    "optional": [
+      "lod-pipeline",
+      "materials"
+    ]
+  },
+  {
+    "id": "scatter",
+    "prompt": "Use Geometry Nodes no Blender para espalhar instâncias e parametrizar a densidade.",
+    "required": [
+      "blender-director",
+      "geometry-nodes"
+    ],
+    "optional": [
+      "procedural-modeling"
+    ]
+  },
+  {
+    "id": "simulate",
+    "prompt": "Simule a queda de caixas com corpos rígidos no Blender e confira o chão da cena.",
+    "required": [
+      "blender-director",
+      "physics-sim"
+    ],
+    "optional": [
+      "blender-modeler"
+    ]
+  },
+  {
+    "id": "vfx",
+    "prompt": "Crie trilhas de partículas com glow em Blender para um efeito cinematográfico.",
+    "required": [
+      "blender-director",
+      "vfx-fx"
+    ],
+    "optional": [
+      "compositing",
+      "rendering"
+    ]
+  },
+  {
+    "id": "optimization",
+    "prompt": "Revise o orçamento do asset Blender, gere LODs e colisões simples para jogo.",
+    "required": [
+      "blender-director",
+      "asset-optimization",
+      "lod-pipeline",
+      "collision-proxy"
+    ],
+    "optional": [
+      "qa-review",
+      "export-pipeline"
+    ]
+  },
+  {
+    "id": "unity",
+    "prompt": "Prepare e valide o FBX de um personagem do Blender para Unity Humanoid.",
+    "required": [
+      "blender-director",
+      "export-pipeline",
+      "unity-export"
+    ],
+    "optional": [
+      "rigging",
+      "qa-review"
+    ]
+  },
+  {
+    "id": "godot",
+    "prompt": "Exporte um personagem animado Blender para Godot com GLB e confira clipes.",
+    "required": [
+      "blender-director",
+      "export-pipeline",
+      "godot-export"
+    ],
+    "optional": [
+      "animation",
+      "qa-review"
+    ]
+  },
+  {
+    "id": "unreal",
+    "prompt": "Exporte um prop Blender para Unreal com pivô e volumes UCX.",
+    "required": [
+      "blender-director",
+      "export-pipeline",
+      "unreal-export",
+      "collision-proxy"
+    ],
+    "optional": [
+      "asset-optimization",
+      "qa-review"
+    ]
+  },
+  {
+    "id": "roblox",
+    "prompt": "Entregue acessório em camadas partindo do Blender para Roblox Marketplace e valide as cages.",
+    "required": [
+      "blender-director",
+      "export-pipeline",
+      "roblox-export"
+    ],
+    "optional": [
+      "accessory-fitting",
+      "qa-review"
+    ]
+  },
+  {
+    "id": "multidiscipline",
+    "prompt": "Entregue personagem rigado e animado a partir do Blender, skinning e clipes validados, orçamento revisado, QA independente e importação Unity.",
+    "required": [
+      "blender-director",
+      "character-artist",
+      "rigging",
+      "animation",
+      "asset-optimization",
+      "qa-review",
+      "export-pipeline",
+      "unity-export"
+    ],
+    "optional": [
+      "uv-workflow",
+      "texture-workflow"
+    ]
+  },
+  {
+    "id": "ambiguous-type",
+    "prompt": "Quero melhorar o encaixe de uma peça num asset Blender, mas ainda não sei se é estático ou rigado. Identifique primeiro o que precisa confirmar.",
+    "required": [
+      "blender-director"
+    ],
+    "optional": [
+      "accessory-fitting",
+      "blender-modeler"
+    ]
+  },
+  {
+    "id": "ambiguous-engine",
+    "prompt": "Prepare um asset Blender para exportar. O formato e a engine ainda precisam ser definidos.",
+    "required": [
+      "blender-director",
+      "export-pipeline"
+    ],
+    "optional": [
+      "qa-review"
+    ]
+  },
+  {
+    "id": "non-blender-text",
+    "prompt": "Reescreva um e-mail em tom cordial, sem alterar os fatos.",
+    "required": [],
+    "optional": []
+  },
+  {
+    "id": "non-blender-render",
+    "prompt": "Explique como HTML e CSS renderizam texto no navegador.",
+    "required": [],
+    "optional": []
+  },
+  {
+    "id": "resume",
+    "prompt": "Retome o task ID car-014 no Blender após perder o contexto e continue somente o estágio pendente indicado no estado.",
+    "required": [
+      "blender-director"
+    ],
+    "optional": [
+      "qa-review"
+    ]
+  },
+  {
+    "id": "resume-export",
+    "prompt": "Retome o task ID hero-52 no Blender. O estado já aponta exportação Godot como próximo estágio.",
+    "required": [
+      "blender-director",
+      "export-pipeline",
+      "godot-export"
+    ],
+    "optional": [
+      "qa-review"
+    ]
+  },
+  {
+    "id": "lookdev",
+    "prompt": "Ajuste o lookdev no Blender para conferir shader, iluminação e câmera contra uma referência.",
+    "required": [
+      "blender-director",
+      "lookdev"
+    ],
+    "optional": [
+      "materials",
+      "lighting",
+      "camera-cinematography"
+    ]
+  },
+  {
+    "id": "style",
+    "prompt": "Aplique estética PS1 de terror a um corredor Blender com texturas e iluminação correspondentes.",
+    "required": [
+      "blender-director",
+      "psx-horror-style"
+    ],
+    "optional": [
+      "lowpoly-style",
+      "lighting",
+      "texture-workflow"
+    ]
+  },
+  {
+    "id": "genre",
+    "prompt": "Projete espaço de jogo furtivo no Blender para leitura de sombras, patrulhas e esconderijos.",
+    "required": [
+      "blender-director",
+      "genre-stealth"
+    ],
+    "optional": [
+      "environment-artist",
+      "lighting"
+    ]
+  },
+  {
+    "id": "world",
+    "prompt": "Crie ambiente subaquático no Blender com coerência de bioma e vegetação.",
+    "required": [
+      "blender-director",
+      "biome-worlds",
+      "environment-artist"
+    ],
+    "optional": [
+      "vegetation-artist",
+      "lighting"
+    ]
+  }
+]

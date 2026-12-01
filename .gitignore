@@ -39,3 +39,8 @@ node_modules/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Isolated build and verification tools
+.tooling/
+.upstream-local-snapshot.json
+.verify/

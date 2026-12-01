@@ -1,0 +1,142 @@
+{
+  "categories": {
+    "production": [
+      "blender-director"
+    ],
+    "modeling": [
+      "blender-modeler",
+      "hard-surface",
+      "prop-artist",
+      "vehicle-artist",
+      "sculpting",
+      "retopology"
+    ],
+    "characters": [
+      "character-artist",
+      "creature-artist",
+      "hair-groom"
+    ],
+    "rigging": [
+      "rigging"
+    ],
+    "accessories": [
+      "accessory-fitting"
+    ],
+    "animation": [
+      "animation"
+    ],
+    "environments": [
+      "environment-artist",
+      "vegetation-artist",
+      "archviz",
+      "scene-assembly",
+      "set-dressing"
+    ],
+    "materials": [
+      "materials",
+      "texture-workflow",
+      "uv-workflow",
+      "lookdev"
+    ],
+    "rendering": [
+      "lighting",
+      "camera-cinematography",
+      "rendering",
+      "compositing"
+    ],
+    "procedural": [
+      "geometry-nodes",
+      "procedural-modeling"
+    ],
+    "simulation": [
+      "cloth-sim",
+      "physics-sim",
+      "vfx-fx"
+    ],
+    "art-direction": [
+      "character-archetypes",
+      "visual-console-eras",
+      "brutalist-mood",
+      "cozy-wholesome-mood",
+      "dark-gritty-mood",
+      "dream-surreal-mood",
+      "neon-retrofuturism"
+    ],
+    "styles": [
+      "analog-found-footage-horror",
+      "anime-style",
+      "body-horror-style",
+      "cartoon-style",
+      "chibi-style",
+      "comic-book-style",
+      "cosmic-eldritch-horror",
+      "dream-weirdcore-style",
+      "folk-horror-style",
+      "frutiger-aero-style",
+      "hand-painted-style",
+      "hd-2d-style",
+      "horror-style",
+      "indie-horror-aesthetics",
+      "isometric-style",
+      "liminal-space-style",
+      "lowpoly-style",
+      "manga-style",
+      "mascot-puppet-horror",
+      "minimalist-style",
+      "noir-style",
+      "painterly-style",
+      "pixel-art-style",
+      "psx-horror-style",
+      "realistic-style",
+      "retro-16bit-style",
+      "retro-8bit-style",
+      "stop-motion-craft-style",
+      "stylized-style",
+      "vector-style",
+      "voxel-style"
+    ],
+    "genres-worlds": [
+      "apocalypse-worlds",
+      "biome-worlds",
+      "fantasy-worlds",
+      "historical-worlds",
+      "sci-fi-punk-worlds"
+    ],
+    "optimization": [
+      "asset-optimization",
+      "lod-pipeline",
+      "collision-proxy"
+    ],
+    "qa": [
+      "qa-review"
+    ],
+    "export": [
+      "export-pipeline",
+      "unity-export",
+      "godot-export",
+      "unreal-export",
+      "roblox-export"
+    ]
+  },
+  "required": {
+    "unity-export": [
+      "export-pipeline"
+    ],
+    "godot-export": [
+      "export-pipeline"
+    ],
+    "unreal-export": [
+      "export-pipeline"
+    ],
+    "roblox-export": [
+      "export-pipeline"
+    ]
+  },
+  "exclusions": {
+    "export-pipeline": "An asset handoff without a format or engine target only needs the export specialist when preparing export.",
+    "accessory-fitting": "A detached standalone prop with no fit, grip, socket, wear or attachment requirement.",
+    "rigging": "A static object with no skeleton, weight or pose requirement.",
+    "qa-review": "A conceptual question with no asset, pipeline evidence or delivery decision.",
+    "blender-director": "A conceptual Blender question with no asset work, production plan, reference match or handoff."
+  }
+}

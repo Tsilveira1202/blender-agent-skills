@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0-alpha · 2026-12-01
+
+- Added the single-entrypoint Router, generated specialist indexes and the Full compatibility bundle.
+- Added an independent Python installer with project/global path selection, SHA-256 receipts, reversible mode switching, retained backups and interruption recovery.
+- Added the baseline inventory, a Windows/Linux/macOS CI matrix, isolated architecture tests, and a 46-case routing benchmark.
+- Corrected the preexisting optional relationship `surreal-mood` to `dream-surreal-mood`. Preserved all pipeline script bytes and profiles.
+- Recorded the upstream accessory-fitting synthetic regression on Blender 5.3.0 and the current limitations of real client activation testing.
+
 All notable changes to the **blender-skills** distribution package will be documented in this file.
 
 > **Versioning Policy:** The overall distribution follows [Semantic Versioning](https://semver.org/). Individual `SKILL.md` frontmatter versions, Python pipeline schema versions, and installation manifest schemas are versioned independently and preserved alongside the package version in `VERSION`.

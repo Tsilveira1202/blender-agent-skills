@@ -1,0 +1,14 @@
+# Production
+
+Choose specialists by the current acceptance criteria. Open a required dependency when selecting its specialist.
+
+## [blender-director](../library/blender-director/specialist.md)
+
+Use when starting any Blender asset task, planning a production pipeline, coordinating multiple disciplines, or matching a reference photo/concept art. Invoke for game-ready assets, hard surface, environment, character, creature, export, or any multi-skill Blender workflow.
+
+- Activate for Blender, 3D asset, game-ready, pipeline, workflow, plan, coordinate, technical artist, accessory fitting, socket, equipment.
+- Skip when applicable. A conceptual Blender question with no asset work, production plan, reference match or handoff.
+- Required dependencies — —
+- Optional dependencies — [blender-modeler](../library/blender-modeler/specialist.md), [hard-surface](../library/hard-surface/specialist.md), [prop-artist](../library/prop-artist/specialist.md), [vehicle-artist](../library/vehicle-artist/specialist.md), [environment-artist](../library/environment-artist/specialist.md), [character-artist](../library/character-artist/specialist.md), [accessory-fitting](../library/accessory-fitting/specialist.md), [rigging](../library/rigging/specialist.md), [animation](../library/animation/specialist.md), [asset-optimization](../library/asset-optimization/specialist.md), [export-pipeline](../library/export-pipeline/specialist.md), [unity-export](../library/unity-export/specialist.md), [godot-export](../library/godot-export/specialist.md), [unreal-export](../library/unreal-export/specialist.md), [roblox-export](../library/roblox-export/specialist.md), [qa-review](../library/qa-review/specialist.md)
+- Scripts — [pipeline_state.py](../library/blender-director/scripts/pipeline_state.py), [prepare_mcp_script.py](../library/blender-director/scripts/prepare_mcp_script.py)
+- References — [skill-routing.md](../library/blender-director/references/skill-routing.md), [pipeline_state.py](../library/blender-director/scripts/pipeline_state.py), [prepare_mcp_script.py](../library/blender-director/scripts/prepare_mcp_script.py), [asset-pipeline.md](../library/references/asset-pipeline.md), [mcp-integration.md](../library/references/mcp-integration.md), [mcp-tools.md](../library/references/mcp-tools.md), [naming-conventions.md](../library/references/naming-conventions.md), [blender_common_helpers.py](../library/references/pipeline/blender_common_helpers.py), [profiles.json](../library/references/pipeline/profiles.json), [polycount-budgets.md](../library/references/polycount-budgets.md), [reference-analysis-template.md](../library/references/reference-analysis-template.md), [reference-image-match.md](../library/references/reference-image-match.md), [validation-checklist.md](../library/references/validation-checklist.md), [visual-match-checklist.md](../library/references/visual-match-checklist.md)

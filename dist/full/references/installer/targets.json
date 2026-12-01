@@ -1,0 +1,90 @@
+{
+  "codex": [
+    ".agents/skills",
+    ".agents/skills",
+    [
+      ".codex/skills"
+    ]
+  ],
+  "claude-code": [
+    ".claude/skills",
+    ".claude/skills",
+    []
+  ],
+  "antigravity": [
+    ".agents/skills",
+    ".gemini/config/skills",
+    [
+      ".agent/skills",
+      ".gemini/skills",
+      ".gemini/antigravity-cli/skills"
+    ]
+  ],
+  "gemini-cli": [
+    ".gemini/skills",
+    ".gemini/skills",
+    [
+      ".agents/skills"
+    ]
+  ],
+  "cursor": [
+    ".cursor/skills",
+    ".cursor/skills",
+    [
+      ".agents/skills"
+    ]
+  ],
+  "copilot": [
+    ".github/skills",
+    ".copilot/skills",
+    [
+      ".agents/skills",
+      ".claude/skills"
+    ]
+  ],
+  "opencode": [
+    ".opencode/skills",
+    ".config/opencode/skills",
+    [
+      ".claude/skills",
+      ".agents/skills"
+    ]
+  ],
+  "windsurf": [
+    ".windsurf/skills",
+    null,
+    [
+      ".agents/skills"
+    ]
+  ],
+  "devin": [
+    ".devin/skills",
+    ".config/devin/skills",
+    [
+      ".windsurf/skills",
+      ".agents/skills"
+    ]
+  ],
+  "cline": [
+    ".cline/skills",
+    ".cline/skills",
+    [
+      ".clinerules/skills",
+      ".claude/skills"
+    ]
+  ],
+  "roo": [
+    ".roo/skills",
+    ".roo/skills",
+    [
+      ".agents/skills"
+    ]
+  ],
+  "kiro": [
+    ".kiro/skills",
+    ".kiro/skills",
+    [
+      ".agents/skills"
+    ]
+  ]
+}

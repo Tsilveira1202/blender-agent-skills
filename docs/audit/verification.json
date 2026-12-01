@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-01",
+  "universal_tests_passed": 14,
+  "legacy_installer_scenarios_passed": 10,
+  "upstream": {
+    "ref": "d8584b2ae2be95ed3003279a0f4d732f9c141380",
+    "reachable_commits": 3,
+    "tracked_files": 324,
+    "library_files": 299,
+    "skills": 96,
+    "python_files": 18,
+    "library_python_files": 17,
+    "byte_identical_pipeline_python": true,
+    "local_snapshot_match": true
+  },
+  "skills_cli": {
+    "version": "1.9.1",
+    "node": "24.18.0",
+    "installed": [
+      "using-blender"
+    ],
+    "manifest_files_matched": 325
+  },
+  "codex": {
+    "version": "0.171.0-alpha.13.2",
+    "project_discovery": {
+      "router": [
+        "using-blender"
+      ],
+      "full_count": 96,
+      "errors": 0,
+      "other_visible_skills": 113
+    },
+    "cli_activation": {
+      "attempts": 2,
+      "outcome": "shell reads blocked by Windows execution policy"
+    },
+    "manual_forward_test": {
+      "scenario": "fingers",
+      "required_found": 2,
+      "required_total": 2,
+      "unnecessary_specialists": 0
+    }
+  },
+  "blender": {
+    "version": "5.3.0",
+    "live_mcp": {
+      "addon": "2.0",
+      "protocol": 16,
+      "inspection": "pass",
+      "bundled_audit": "automatic approval review rejected live execution"
+    },
+    "router_core_pass": [
+      "suite_a",
+      "suite_b",
+      "suite_d",
+      "suite_e",
+      "suite_f",
+      "emit_mcp"
+    ],
+    "full_static_pass": [
+      "core",
+      "roblox"
+    ],
+    "full_roblox_headless": "pass",
+    "inherited_suite_c": {
+      "status": "PARTIAL",
+      "return_code": 1,
+      "expected_status": "PASS",
+      "reproduced_on_original": true
+    }
+  },
+  "structural_benchmark": {
+    "scenarios": 46,
+    "router_metadata_utf8_bytes": 373,
+    "full_metadata_utf8_bytes": 16289
+  },
+  "platform": "Windows"
+}
