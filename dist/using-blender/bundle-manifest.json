@@ -1,7 +1,7 @@
 {
   "files": {
     "LICENSE": "12bf1ca5ea31a122996a04c18d03a14a27e819b8ba11a02a6594df37cc711a5d",
-    "SKILL.md": "63c9d5ac441a22f4a6000aabbeda836bc7c19e7817e655dbf67ad26e5bfb142f",
+    "SKILL.md": "d65138c0cd6f65b8b128ca738b3e605e3aa09187f79b915e9f118b5170ad5229",
     "THIRD_PARTY_NOTICES.md": "963fdbb2481fa7eb74d0dce97cb2a0546fceca5357109ff4af380508c4202c86",
     "references/catalog.json": "c178a95c3c24d4abbee117541d074f115e47bebdfbab2b4b031cfc57cf72198c",
     "references/character-delivery.md": "dfd83ea2efea981262b4a767785a227921855be213b03141184e34b3342f6862",
@@ -326,10 +326,10 @@
     "scripts/installer/portable.py": "bc3016b59925ea8022152af991c6263e758bfa21c6e8418b1b9fdad3000333e2",
     "scripts/installer/targets.json": "d283a6fe215e0671c0314d0da0745b8da549ffe9fdf75062ac51971a12e9bc76",
     "scripts/probe.py": "4b069f172e2f4f54ff226d439c57abfd262b0b6abeced23dec4f6dbe2bde5add",
-    "scripts/read-plan.py": "a699884a94380cf5ce565ec3d6ff4fe9b25e71f981349473f457a69aa188a463"
+    "scripts/read-plan.py": "9d946fda20f4396a500c40bcc70b2e5dedb6ea8883bd69f104bbd3a0cd8536c9"
   },
   "mode": "router",
   "package": "blender-agent-skills",
   "schema": 1,
-  "version": "0.2.0-alpha"
+  "version": "0.3.0-alpha"
 }

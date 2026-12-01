@@ -45,26 +45,56 @@ def planning_excerpt(root, skill):
         raise ValueError(f"Expected a regular specialist path: {relative.as_posix()}")
     lines = path.read_text(encoding="utf-8").splitlines()
     sections = list(headings(lines))
-    requested = set(SECTIONS[skill])
     output = [f"# Source: {relative.as_posix()}"]
-    for position, (index, level, title) in enumerate(sections):
-        if title not in requested:
-            continue
-        end = next((i for i, depth, _ in sections[position + 1:] if depth <= level), len(lines))
-        output.extend([f"\nLines {index + 1}–{end}", *lines[index:end]])
-        requested.remove(title)
-    if requested:
-        raise ValueError(f"Read {relative.as_posix()} directly. Missing sections: {', '.join(sorted(requested))}")
+    if skill in SECTIONS:
+        requested = set(SECTIONS[skill])
+        for position, (index, level, title) in enumerate(sections):
+            if title not in requested:
+                continue
+            end = next((i for i, depth, _ in sections[position + 1:] if depth <= level), len(lines))
+            output.extend([f"\nLines {index + 1}–{end}", *lines[index:end]])
+            requested.remove(title)
+        if requested:
+            raise ValueError(f"Read {relative.as_posix()} directly. Missing sections: {', '.join(sorted(requested))}")
+    else:
+        fallback = ("Core Doctrine", "Workflow", "Constraints")
+        matched = False
+        for position, (index, level, title) in enumerate(sections):
+            if title in fallback:
+                end = next((i for i, depth, _ in sections[position + 1:] if depth <= level), len(lines))
+                output.extend([f"\nLines {index + 1}–{end}", *lines[index:end]])
+                matched = True
+        if not matched:
+            end = min(len(lines), 45)
+            output.extend([f"\nLines 1–{end}", *lines[:end]])
     return "\n".join(output).rstrip()
+
+
+def bound_excerpts(excerpts, max_chars):
+    """Bound combined output to max_chars so CLI stdout does not spill/truncate."""
+    combined = "\n\n".join(excerpts)
+    if max_chars <= 0 or len(combined) <= max_chars:
+        return combined
+    budget = max(250, (max_chars - 80 * len(excerpts)) // len(excerpts))
+    trimmed = []
+    for block in excerpts:
+        if len(block) <= budget:
+            trimmed.append(block)
+        else:
+            cut = block[:budget].rsplit("\n", 1)[0]
+            trimmed.append(f"{cut}\n[... truncated to fit {max_chars} chars; read Source directly if needed]")
+    return "\n\n".join(trimmed)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("specialists", nargs="+", choices=sorted(SECTIONS))
+    parser.add_argument("specialists", nargs="+")
+    parser.add_argument("--max-chars", type=int, default=0, help="Optional max stdout chars (0 = unlimited)")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     try:
-        output = "\n\n".join(planning_excerpt(root, name) for name in dict.fromkeys(args.specialists))
+        excerpts = [planning_excerpt(root, name) for name in dict.fromkeys(args.specialists)]
+        output = bound_excerpts(excerpts, args.max_chars)
     except (OSError, ValueError) as error:
         parser.error(str(error))
     sys.stdout.buffer.write((output + "\n").encode("utf-8"))

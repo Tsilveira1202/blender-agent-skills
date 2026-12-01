@@ -10,9 +10,28 @@ Identify the deliverable, asset type, current stage, engine and platform, visual
 
 ## Read-only planning
 
-Start by reading this file alone. Use exact paths from the routes below. For a plan without an available scene, select all requested stages, then use [read-plan.py](scripts/read-plan.py) to read decision-relevant sections from the actual required specialist files in one call. Run `python -B <using-blender>/scripts/read-plan.py blender-director rigging` for a rig or deformation plan, or substitute `accessory-fitting` for an accessory fit. For character delivery, get the specialist names from the [delivery route](references/character-delivery.md). Include Character Artist for a complete human or unspecified character handoff. Each output block identifies its specialist file and line range. Read other required specialists directly and use targeted sections when the reader is unavailable.
+Start by reading this file **once**. For pure 3D/Blender asset, character, rigging, animation, or export tasks without engine gameplay code, `using-blender` is self-contained — do not load unrelated routers.
 
-Use the validation gates and command examples from these sections. Open additional sections only for a decision the current plan needs. With the routes and required reads resolved, answer from that evidence. For asset execution, follow the specialist's full applicable procedure before acting.
+**Batch Routing (Single Planning Step):**
+1. Select **all** required specialists for the entire task in one planning step using the **Direct Batch Paths** below (or [character delivery routes](references/character-delivery.md) / category indexes only for specialists not listed below).
+2. Read the selected `references/library/<slug>/specialist.md` files **in parallel in a single turn**, OR run `python -B <using-blender>/scripts/read-plan.py <slugs...>` once (bounded to `--max-chars 7500` by default so stdout never truncates).
+3. Do **not** re-read this file, do **not** run directory listings (`ls`, `Get-ChildItem`, `find`), and do **not** open intermediate index files when the direct `specialist.md` path is already listed below. Open extra sections only if a new requirement emerges.
+
+| Stage / Need | Direct Specialist Path |
+| --- | --- |
+| Coordination & gates | `references/library/blender-director/specialist.md` |
+| Human / unspecified character | `references/library/character-artist/specialist.md` |
+| Creature anatomy | `references/library/creature-artist/specialist.md` |
+| Rig, skinning & deformation | `references/library/rigging/specialist.md` |
+| Accessories & sockets | `references/library/accessory-fitting/specialist.md` |
+| Animation, NLA & retargeting | `references/library/animation/specialist.md` |
+| Budgets & optimization | `references/library/asset-optimization/specialist.md` |
+| LOD chain & decimation | `references/library/lod-pipeline/specialist.md` |
+| Independent QA gates | `references/library/qa-review/specialist.md` |
+| Export & maturity model | `references/library/export-pipeline/specialist.md` |
+| Engine targets | `references/library/{unity-export,godot-export,unreal-export,roblox-export}/specialist.md` |
+
+For asset execution, follow the specialist's full applicable procedure before acting.
 
 ## Routing and evidence
 
