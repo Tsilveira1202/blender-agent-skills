@@ -64,7 +64,10 @@ class DistributionTests(TemporaryWorkspace):
             "qa-review/scripts/run_qa_gate.py",
             "references/pipeline/tests/test_skills_core_regression.py",
         }
-        self.assertEqual(full_changes, {"dream-weirdcore-style/SKILL.md"} | maintained_scripts)
+        self.assertEqual(
+            full_changes,
+            {"dream-weirdcore-style/SKILL.md", "blender-director/SKILL.md", "qa-review/SKILL.md"} | maintained_scripts,
+        )
         self.assertEqual(router_changes, full_changes | {"procedural-modeling/SKILL.md", "sculpting/SKILL.md"})
         for relative in maintained_scripts:
             source = (ROOT / "skills" / relative).read_bytes()
@@ -337,6 +340,111 @@ class InstallationTests(TemporaryWorkspace):
         self.assertFalse((fake_home / ".agents/skills/using-blender").exists())
         self.assertFalse((fake_home / ".claude/skills/using-blender").exists())
         self.assertEqual(other.read_text(encoding="utf-8"), "third party")
+
+    def test_probe_telemetry_and_batch_resolve_deps(self):
+        probe_out = json.loads(
+            subprocess.check_output(
+                [sys.executable, "-B", str(ROUTER / "scripts/probe.py"), "--check-version", "--engine", "godot"],
+                text=True, encoding="utf-8", cwd=self.work,
+            )
+        )
+        self.assertIn("blender_compatibility", probe_out)
+        self.assertIn("engine_compatibility", probe_out)
+        self.assertEqual(probe_out["engine_compatibility"]["engine"], "godot")
+
+        tlog = self.work / "telemetry.jsonl"
+        plan_out = subprocess.check_output(
+            [
+                sys.executable, "-B", str(ROUTER / "scripts/read-plan.py"),
+                "--resolve-deps", "--tier", "lite", "--telemetry-out", str(tlog),
+                "unity-export", "unity-export",
+            ],
+            text=True, encoding="utf-8", cwd=self.work,
+        )
+        self.assertIn("# Source: references/library/export-pipeline/specialist.md", plan_out)
+        self.assertIn("# Source: references/library/unity-export/specialist.md", plan_out)
+        self.assertEqual(plan_out.count("# Source: references/library/unity-export/specialist.md"), 1)
+
+        summary = json.loads(
+            subprocess.check_output(
+                [sys.executable, "-B", str(ROUTER / "scripts/telemetry.py"), "summary", "--log", str(tlog)],
+                text=True, encoding="utf-8", cwd=self.work,
+            )
+        )
+        self.assertEqual(summary["events"], 1)
+        self.assertEqual(summary["specialists"], ["export-pipeline", "unity-export"])
+
+    def test_verify_glb_positive_and_negative_frozen_animation(self):
+        import struct
+
+        def make_glb(out_path: Path, rot_delta: float) -> None:
+            # Minimal valid GLB with 1 mesh (JOINTS_0 + WEIGHTS_0), 1 skin, 1 animation 'Walk'
+            # BIN layout: pos (36B) + joints (12B) + weights (48B) + times (8B) + rots (32B) = 136B
+            bin_data = bytearray()
+            bin_data.extend(struct.pack("<9f", 0, 0, 0, 1, 0, 0, 0, 1, 0))  # 3 verts = 36B
+            bin_data.extend(struct.pack("<12B", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))  # 12B
+            bin_data.extend(struct.pack("<12f", 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0))  # 48B
+            bin_data.extend(struct.pack("<2f", 0.0, 1.0))  # 8B
+            bin_data.extend(struct.pack("<8f", 0.0, 0.0, 0.0, 1.0, rot_delta, 0.0, 0.0, 1.0))  # 32B
+            gltf = {
+                "asset": {"version": "2.0"},
+                "scenes": [{"nodes": [0, 1]}],
+                "nodes": [{"mesh": 0, "skin": 0}, {"name": "Bone"}],
+                "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "JOINTS_0": 1, "WEIGHTS_0": 2}}]}],
+                "skins": [{"joints": [1]}],
+                "animations": [{"name": "Walk", "channels": [{"sampler": 0, "target": {"node": 1, "path": "rotation"}}], "samplers": [{"input": 3, "output": 4}]}],
+                "bufferViews": [
+                    {"buffer": 0, "byteOffset": 0, "byteLength": 36},
+                    {"buffer": 0, "byteOffset": 36, "byteLength": 12},
+                    {"buffer": 0, "byteOffset": 48, "byteLength": 48},
+                    {"buffer": 0, "byteOffset": 96, "byteLength": 8},
+                    {"buffer": 0, "byteOffset": 104, "byteLength": 32},
+                ],
+                "accessors": [
+                    {"bufferView": 0, "componentType": 5126, "count": 3, "type": "VEC3"},
+                    {"bufferView": 1, "componentType": 5121, "count": 3, "type": "VEC4"},
+                    {"bufferView": 2, "componentType": 5126, "count": 3, "type": "VEC4"},
+                    {"bufferView": 3, "componentType": 5126, "count": 2, "type": "SCALAR"},
+                    {"bufferView": 4, "componentType": 5126, "count": 2, "type": "VEC4"},
+                ],
+                "buffers": [{"byteLength": len(bin_data)}],
+            }
+            jbytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
+            jpad = (4 - len(jbytes) % 4) % 4
+            jbytes += b" " * jpad
+            bpad = (4 - len(bin_data) % 4) % 4
+            bin_data.extend(b"\x00" * bpad)
+            total = 12 + 8 + len(jbytes) + 8 + len(bin_data)
+            out_path.write_bytes(
+                struct.pack("<III", 0x46546C67, 2, total)
+                + struct.pack("<II", len(jbytes), 0x4E4F534A) + jbytes
+                + struct.pack("<II", len(bin_data), 0x004E4942) + bytes(bin_data)
+            )
+
+        good_glb = self.work / "good.glb"
+        frozen_glb = self.work / "frozen.glb"
+        make_glb(good_glb, 0.45)
+        make_glb(frozen_glb, 0.0)
+
+        ok_proc = subprocess.run(
+            [sys.executable, "-B", str(ROUTER / "scripts/verify_glb.py"), str(good_glb), "--require-skin", "--require-anims", "Walk"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(ok_proc.returncode, 0, ok_proc.stdout)
+
+        bad_proc = subprocess.run(
+            [sys.executable, "-B", str(ROUTER / "scripts/verify_glb.py"), str(frozen_glb), "--require-skin", "--require-anims", "Walk"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(bad_proc.returncode, 1)
+        self.assertIn("FROZEN_ANIMATION:Walk", bad_proc.stdout)
+
+        # Negative routing slug check
+        neg_plan = subprocess.run(
+            [sys.executable, "-B", str(ROUTER / "scripts/read-plan.py"), "nonexistent-skill-slug"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertNotEqual(neg_plan.returncode, 0)
 
 
 if __name__ == "__main__":

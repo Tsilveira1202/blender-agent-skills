@@ -1,6 +1,6 @@
 # Operational compatibility
 
-Assess the actual session before choosing a backend. The [probe](../scripts/probe.py) identifies local executables and whether the invoking Python can import bpy. It has no view of the agent's tool list, permissions or Blender scene.
+Assess the actual session before choosing a backend. Run [probe.py](../scripts/probe.py) (`--check-version` when executing version-sensitive `bpy` or engine operations) to verify local Python, Blender CLI version, `bpy` discoverability, and API compatibility notes. It has no view of the agent's tool list, permissions or Blender scene. Use [telemetry.py](../scripts/telemetry.py) to record tier, selected specialists, context volume, tool calls, failures, and step timings.
 
 | Capability | Use and evidence |
 | --- | --- |

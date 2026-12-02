@@ -1,6 +1,6 @@
 ---
 name: blender-director
-description: Use when starting any Blender asset task, planning a production pipeline, coordinating multiple disciplines, or matching a reference photo/concept art. Invoke for game-ready assets, hard surface, environment, character, creature, export, or any multi-skill Blender workflow.
+description: Production orchestrator for multi-discipline Blender pipelines, character/creature handoffs, reference matching, and engine-ready exports. Skip for simple conceptual questions or single-discipline tweaks (use the matching specialist directly).
 license: MIT
 metadata:
   author: https://github.com/arjun988

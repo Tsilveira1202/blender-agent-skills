@@ -149,13 +149,40 @@ def cmd_init(args: argparse.Namespace) -> int:
     engine_profiles = profiles.get("engine_profiles", {})
     stages_catalog = profiles.get("stages_catalog", {})
 
-    if args.task_type not in task_types:
+    task_type_aliases = {
+        "character": "animated_character",
+        "character_delivery": "animated_character",
+        "animated_rig": "animated_character",
+        "prop": "static_prop",
+        "environment": "environment_kit",
+        "accessory": "rigid_accessory_asset",
+    }
+    engine_aliases = {
+        "web": "blend_only",
+        "threejs": "blend_only",
+        "three.js": "blend_only",
+        "html5": "blend_only",
+        "phaser": "blend_only",
+        "pixijs": "blend_only",
+        "glb": "blend_only",
+        "gltf": "blend_only",
+        "godot": "godot4_glb",
+        "godot4": "godot4_glb",
+        "unity": "unity_generic",
+        "unreal": "unreal5_fbx",
+        "unreal5": "unreal5_fbx",
+        "roblox": "roblox_experience",
+    }
+    resolved_task_type = task_type_aliases.get(args.task_type, args.task_type)
+    resolved_engine = engine_aliases.get(args.engine.lower(), args.engine)
+
+    if resolved_task_type not in task_types:
         print(f"Error: unknown task_type '{args.task_type}'. Valid: {', '.join(sorted(task_types))}", file=sys.stderr)
         return 1
     if args.profile not in asset_profiles:
         print(f"Error: unknown profile '{args.profile}'. Valid: {', '.join(sorted(asset_profiles))}", file=sys.stderr)
         return 1
-    if args.engine not in engine_profiles:
+    if resolved_engine not in engine_profiles:
         print(f"Error: unknown engine '{args.engine}'. Valid: {', '.join(sorted(engine_profiles))}", file=sys.stderr)
         return 1
 
@@ -168,7 +195,7 @@ def cmd_init(args: argparse.Namespace) -> int:
         (tdir / "results").mkdir(parents=True, exist_ok=True)
         (tdir / "evidence").mkdir(parents=True, exist_ok=True)
 
-        tt = task_types[args.task_type]
+        tt = task_types[resolved_task_type]
         active_stages = tt["active_stages"]
         req_by_stage = tt["required_scripts_by_stage"]
 
@@ -191,15 +218,17 @@ def cmd_init(args: argparse.Namespace) -> int:
         manifest = {
             "schema_version": "1.0.0",
             "task_id": args.task_id,
-            "task_type": args.task_type,
+            "task_type": resolved_task_type,
+            "requested_task_type": args.task_type,
             "profile": args.profile,
-            "engine": args.engine,
+            "engine": resolved_engine,
+            "requested_engine": args.engine,
             "goal": args.goal or "",
             "created_at": _now_iso(),
             "active_stages": active_stages,
             "required_scripts_by_stage": req_by_stage,
             "required_visual_angles": tt.get("required_visual_angles", []),
-            "engine_validation_required": bool(tt.get("engine_validation_required", False) and args.engine != "blend_only"),
+            "engine_validation_required": bool(tt.get("engine_validation_required", False) and resolved_engine != "blend_only"),
             "source_assets_snapshot": src_snapshots,
             "working_assets": sorted(working_snapshots.keys()),
         }
@@ -221,6 +250,7 @@ def cmd_init(args: argparse.Namespace) -> int:
         state = {
             "schema_version": "1.0.0",
             "task_id": args.task_id,
+            "routing_tier": getattr(args, "tier", "production"),
             "current_stage": first_stage,
             "updated_at": _now_iso(),
             "stages": stages_state,
@@ -234,11 +264,46 @@ def cmd_init(args: argparse.Namespace) -> int:
             "export_maturity": "NONE",
             "export_records": [],
             "latest_qa_verdict": None,
+            "telemetry_summary": {"events": 0, "total_context_bytes": 0, "total_tool_calls": 0, "total_failures": 0, "total_duration_ms": 0.0},
         }
 
         _save_json(tdir / "manifest.json", manifest)
         _save_json(tdir / "state.json", state)
     print(json.dumps({"ok": True, "task_dir": str(tdir), "current_stage": first_stage, "active_stages": active_stages}, indent=2))
+    return 0
+
+
+def cmd_record_telemetry(args: argparse.Namespace) -> int:
+    tdir = _task_dir(args.workdir, args.task_id)
+    state_p = tdir / "state.json"
+    state = _load_json(state_p)
+    event = {
+        "timestamp": _now_iso(),
+        "step": args.step,
+        "tier": args.tier or state.get("routing_tier", "production"),
+        "specialists": list(dict.fromkeys(args.specialists or [])),
+        "context_bytes": args.context_bytes,
+        "context_tokens_approx": round(args.context_bytes / 4),
+        "tool_calls": args.tool_calls,
+        "failures": args.failures,
+        "attempts": args.attempts,
+        "duration_ms": round(args.duration_ms, 2),
+    }
+    tlog = tdir / "telemetry.jsonl"
+    with tlog.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(event, ensure_ascii=False) + "\n")
+    summary = state.setdefault(
+        "telemetry_summary",
+        {"events": 0, "total_context_bytes": 0, "total_tool_calls": 0, "total_failures": 0, "total_duration_ms": 0.0},
+    )
+    summary["events"] += 1
+    summary["total_context_bytes"] += args.context_bytes
+    summary["total_tool_calls"] += args.tool_calls
+    summary["total_failures"] += args.failures
+    summary["total_duration_ms"] = round(summary["total_duration_ms"] + args.duration_ms, 2)
+    state["updated_at"] = _now_iso()
+    _save_json(state_p, state)
+    print(json.dumps({"ok": True, "telemetry_summary": summary}, indent=2))
     return 0
 
 
@@ -716,7 +781,20 @@ def main() -> int:
     p_init.add_argument("--goal", default="")
     p_init.add_argument("--source-assets", default="")
     p_init.add_argument("--working-asset", default="")
+    p_init.add_argument("--tier", default="production", choices=["lite", "standard", "production"])
     p_init.add_argument("--force", action="store_true")
+
+    p_tel = sub.add_parser("record-telemetry")
+    p_tel.add_argument("--workdir", required=True)
+    p_tel.add_argument("--task-id", required=True)
+    p_tel.add_argument("--step", default="route")
+    p_tel.add_argument("--tier", default="")
+    p_tel.add_argument("--specialists", nargs="*", default=[])
+    p_tel.add_argument("--context-bytes", type=int, default=0)
+    p_tel.add_argument("--tool-calls", type=int, default=0)
+    p_tel.add_argument("--failures", type=int, default=0)
+    p_tel.add_argument("--attempts", type=int, default=1)
+    p_tel.add_argument("--duration-ms", type=float, default=0.0)
 
     p_sk = sub.add_parser("record-skill")
     p_sk.add_argument("--workdir", required=True)
@@ -775,6 +853,7 @@ def main() -> int:
     args = parser.parse_args()
     dispatch = {
         "init": cmd_init,
+        "record-telemetry": cmd_record_telemetry,
         "record-skill": cmd_record_skill,
         "record-run": cmd_record_run,
         "record-visual": cmd_record_visual,

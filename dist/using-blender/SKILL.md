@@ -6,20 +6,28 @@ license: MIT
 
 # Using Blender
 
-Identify the deliverable, asset type, current stage, engine and platform, visual direction, technical constraints and available tools. Ask for an input only when its absence changes what can safely be carried out.
+Identify deliverable, asset type, current stage, target engine/platform, visual direction, and available tools. Ask only when missing input blocks safe execution.
 
-## Read-only planning
+## Adaptive Routing (Auto-Tiered)
 
-Start by reading this file **once**. For pure 3D/Blender asset, character, rigging, animation, or export tasks without engine gameplay code, `using-blender` is self-contained — do not load unrelated routers.
+Read this file **once**. For pure 3D/Blender tasks without engine gameplay code, `using-blender` is self-contained. When paired with `using-gamedev`, `using-blender` owns 3D modeling, rigging, animation, GLB/FBX export, and Blender QA, while `using-gamedev` owns engine/web runtime and gameplay QA — do not duplicate each other's docs.
 
-**Batch Routing (Single Planning Step):**
-1. Select **all** required specialists for the entire task in one planning step using the **Direct Batch Paths** below (or [character delivery routes](references/character-delivery.md) / category indexes only for specialists not listed below).
-2. Read the selected `references/library/<slug>/specialist.md` files **in parallel in a single turn**, OR run `python -B <using-blender>/scripts/read-plan.py <slugs...>` once (bounded to `--max-chars 7500` by default so stdout never truncates).
-3. Do **not** re-read this file, do **not** run directory listings (`ls`, `Get-ChildItem`, `find`), and do **not** open intermediate index files when the direct `specialist.md` path is already listed below. Open extra sections only if a new requirement emerges.
+| Tier | Mandatory Scope Rules | Specialists & Context Loading | QA Level |
+| --- | --- | --- | --- |
+| **Direct** | Pure conceptual Blender/API question or trivial 1-step edit needing no specialist | **0 specialists** — answer or act directly | Syntax/sanity check only |
+| **Lite** | Focused single-discipline task (material tweak, lighting fix, simple prop, single-concept query) | **1 specialist** (`references/library/<slug>/specialist.md`) | Targeted check on changed item |
+| **Standard** | Single-stage static asset work (prop/environment modeling, UV/bake, or static export) | **1–3 specialists**; use `read-plan.py` if 3+ | Active-stage validation + core render |
+| **Production** | **Mandatory** for any **rigging + animation**, **character/creature delivery**, **reference matching**, or **multi-stage engine/web export** | **Must include** `blender-director` + `qa-review` + stage specialists via `read-plan.py` | Full QA gate + `verify_glb.py` (for GLB) |
+
+## Batch Routing & Context Budget
+
+1. Select **all** required specialists in one step using **Direct Batch Paths** below (or [character delivery routes](references/character-delivery.md) / category indexes only for unlisted specialists).
+2. **When loading 3 or more specialists, run `python -B <using-blender>/scripts/read-plan.py --resolve-deps <slugs...>` once** (defaults to `--max-chars 18000`) instead of reading 3+ full `specialist.md` files. For 1–2 specialists, read `references/library/<slug>/specialist.md` directly in parallel.
+3. **Efficiency & automatic fallback:** Never re-read this file or files already loaded via `read-plan.py`. In `Production`, combine modeling, rigging, animation, preview renders, and GLB export into **1** clean Blender run (plus at most **1** fix pass if `verify_glb.py` or visual render fails) instead of multiple separate `prepare_mcp_script.py` CLI invocations. If any helper script (`read-plan.py`, `probe.py`, `pipeline_state.py`) fails or times out, fall back immediately to `read_file` on the needed `specialist.md` or direct Blender CLI execution — never loop or retry the same failing helper more than once.
 
 | Stage / Need | Direct Specialist Path |
 | --- | --- |
-| Coordination & gates | `references/library/blender-director/specialist.md` |
+| Coordination & gates (Production) | `references/library/blender-director/specialist.md` |
 | Human / unspecified character | `references/library/character-artist/specialist.md` |
 | Creature anatomy | `references/library/creature-artist/specialist.md` |
 | Rig, skinning & deformation | `references/library/rigging/specialist.md` |
@@ -29,17 +37,13 @@ Start by reading this file **once**. For pure 3D/Blender asset, character, riggi
 | LOD chain & decimation | `references/library/lod-pipeline/specialist.md` |
 | Independent QA gates | `references/library/qa-review/specialist.md` |
 | Export & maturity model | `references/library/export-pipeline/specialist.md` |
-| Engine targets | `references/library/{unity-export,godot-export,unreal-export,roblox-export}/specialist.md` |
+| Engine targets (`unity`, `godot`, `unreal`, `roblox`) | `references/library/<target>-export/specialist.md` |
 
-For asset execution, follow the specialist's full applicable procedure before acting.
+## Routing, Compatibility & Verification
 
-## Routing and evidence
-
-1. For any Blender asset production task, multi-discipline work, reference matching or production handoff, start with [Blender Director](references/library/blender-director/specialist.md). If work already has a pipeline task ID, run its resume command before continuing. Use its stage gates and evidence requirements throughout.
-2. Select categories for the current stage from the table. For a character handoff spanning multiple stages, use the direct [character delivery routes](references/character-delivery.md). Include the source-character specialist even when the request emphasizes rigging, animation or export. For an end-to-end plan, resolve every requested stage before drafting it.
-3. Keep a short list of required specialist paths for those stages, including the dependencies marked Required. Open each `references/library/<name>/specialist.md` and read the relevant instructions. An index, catalog entry, filename listing or script leaves the specialist document pending. Follow optional specialists when their guidance is needed. Resolve references from the specialist folder or shared library root as documented.
-4. Use the [operations guide](references/operations.md) when choosing an execution or evidence backend. Verify available tools and permissions, persist stage evidence, and distinguish Blender checks from engine validation.
-5. Before responding, check the required list against the file reads and open any missing specialist documents. If a document cannot be opened, identify the affected stage and its missing guidance in the response.
+1. **Production escalation:** Never downgrade a rigged+animated character or multi-stage engine/web asset to `Lite`/`Standard` without `blender-director` and `qa-review`. For character handoffs, use [character delivery routes](references/character-delivery.md).
+2. **NLA & GLB animation verification:** When exporting GLB animations with `NLA_TRACKS`, **never** set `strip.mute = True` on exported tracks. Always run `python -B <using-blender>/scripts/verify_glb.py <file.glb> --require-skin --require-anims <names...>` to prove non-frozen keyframe motion (`max - min > 1e-3`).
+3. **Compatibility & telemetry:** Run `python -B <using-blender>/scripts/probe.py --check-version` before version-sensitive `bpy` operations, consult [operations guide](references/operations.md), and log metrics via `scripts/telemetry.py` or `pipeline_state.py`.
 
 | Work | Index |
 | --- | --- |
