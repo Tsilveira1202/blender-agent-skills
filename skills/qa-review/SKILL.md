@@ -17,9 +17,10 @@ Independent, evidence-backed quality assurance gate. Zero self-certification. Ze
 
 ## Core Doctrine
 
-1. **Executable Gate Required**: Stage 8 QA MUST run `scripts/run_qa_gate.py --workdir <dir> --task-id <id>`, reading raw JSON outputs from `.blender_pipeline/<task_id>/results/` and verifying screenshot files on disk — never trust prose summaries from earlier turns or post-compaction memory.
+1. **Executable Gate Required (Adaptive QA)**: Stage 8 QA MUST run `scripts/run_qa_gate.py --workdir <dir> --task-id <id> --qa-level auto` (`lite`, `standard`, or `production` inferred from `state.json`), reading raw JSON outputs from `.blender_pipeline/<task_id>/results/` and verifying screenshot files on disk — never trust prose summaries from earlier turns or post-compaction memory. Repeat checks only when assets or scripts changed.
 2. **Standardized Verdicts Only**: Every QA verdict MUST be one of `PASS`, `PASS WITH NOTES`, `PARTIAL`, or `FAIL` matching `references/qa-verdict-template.md`.
-3. **Unexecuted Checks Cannot Pass**: Any required active-stage script missing from `results/`, any missing required visual angle on disk, or unexecuted engine validation (when targeting an engine) forbids `PASS` / `PASS WITH NOTES` and downgrades the asset to `PARTIAL` or `FAIL`.
+3. **GLB Motion Proof**: For any exported `.glb` with animations, run `verify_glb.py <file.glb> --require-skin --require-anims ...` to prove keyframes have real motion (not muted/frozen NLA strips).
+4. **Unexecuted Checks Cannot Pass**: Any required active-stage script missing from `results/`, any missing required visual angle on disk, or unexecuted engine validation (when targeting an engine) forbids `PASS` / `PASS WITH NOTES` and downgrades the asset to `PARTIAL` or `FAIL`.
 4. **Five Independent Quality Dimensions**: Evaluate `structural`, `geometric`, `anatomical`, `visual`, and `functional` separately so structural cleanliness never hides anatomical or visual failure.
 
 ## Automated Contradiction Checks (`run_qa_gate.py`)

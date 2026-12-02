@@ -4,7 +4,7 @@ Select entries for the current stage. Read required dependencies. Follow optiona
 
 ## [blender-director](../library/blender-director/specialist.md)
 
-Use when starting any Blender asset task, planning a production pipeline, coordinating multiple disciplines, or matching a reference photo/concept art. Invoke for game-ready assets, hard surface, environment, character, creature, export, or any multi-skill Blender workflow.
+Production orchestrator for multi-discipline Blender pipelines, character/creature handoffs, reference matching, and engine-ready exports. Skip for simple conceptual questions or single-discipline tweaks (use the matching specialist directly).
 
 - Activate for Blender, 3D asset, game-ready, pipeline, workflow, plan, coordinate, technical artist, accessory fitting, socket, equipment.
 - Exclusion — A conceptual Blender question with no asset work, production plan, reference match or handoff.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0-alpha · 2026-12-01
+
+- **Adaptive Routing & Mandatory Production Escalation (`router/SKILL.md`):** Added `Direct`, `Lite`, `Standard`, and `Production` tiers; enforced mandatory escalation to `blender-director` + `qa-review` for rigging + animation, character/creature delivery, reference matching, and multi-stage engine/web exports; added cross-library cooperation rules with `using-gamedev`.
+- **Batch Routing & Context Budget (`router/scripts/read-plan.py`):** Defaulted `--max-chars` to `18000`, added `--resolve-deps`, `--tier`, `--telemetry-out`, deduplication, and automatic fallback instructions when helper scripts fail.
+- **Deterministic GLB Validator (`router/scripts/verify_glb.py`):** Added binary glTF/GLB inspection verifying meshes, `JOINTS_0`/`WEIGHTS_0` skinning, and non-zero keyframe motion (catching muted/frozen NLA exports with `FROZEN_ANIMATION`).
+- **Adaptive QA, Compatibility & Telemetry:** Added `--qa-level {auto,lite,standard,production}` to `run_qa_gate.py`, `--check-version`/`--engine` to `probe.py`, `router/scripts/telemetry.py`, and `--task-type`/`--engine` aliases + `record-telemetry` in `pipeline_state.py`.
+- **Preservation & Installer Integrity:** Preserved all 96 Blender specialists in both Router (`using-blender`) and Full (`dist/full`) modes; kept Router as default global install with conflict protection against simultaneous Full coexistence.
+- **Known Windows Nested-CLI Limitation:**
+  - *Proven facts:* Spawning `agy.exe` nested inside an already-sandboxed Antigravity agent terminal on Windows failed with exit code `-1073741502` (`STATUS_DLL_INIT_FAILED`) on consecutive runs (reproduced even in an empty workspace with 0 skills), whereas running the exact same isolated benchmark directly from a local user PowerShell succeeded.
+  - *Hypothesis:* Windows AppContainer / nested sandbox job-object or desktop-heap limits when nesting multiple `agy.exe` sessions inside another agent's sandboxed shell.
+
 ## 0.2.0-alpha · 2026-12-01
 
 - Corrected the accessory clearance regression fixture to exercise two distinct animated poses. A single-frame run still returns `PARTIAL`, as required by the existing validator.

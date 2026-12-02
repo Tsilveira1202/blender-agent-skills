@@ -134,7 +134,7 @@ def _resolve_recorded_path(raw: str, tdir: Path, workdir_p: Path, restrict_to_td
     return cand if cand.is_relative_to(tdir.resolve()) else Path("")
 
 
-def evaluate_qa_gate(workdir: str, task_id: str, phase: str = "final") -> tuple[dict, str, int]:
+def evaluate_qa_gate(workdir: str, task_id: str, phase: str = "final", qa_level: str = "auto") -> tuple[dict, str, int]:
     if not task_id or ".." in task_id or not SAFE_TASK_ID_RE.match(task_id):
         raise ValueError(f"Unsafe or invalid task_id '{task_id}'")
     workdir_p = Path(workdir).resolve()
@@ -149,14 +149,17 @@ def evaluate_qa_gate(workdir: str, task_id: str, phase: str = "final") -> tuple[
         raise FileNotFoundError(f"Missing manifest.json or state.json in {tdir}")
 
     with _task_lock(tdir):
-        return _evaluate_qa_gate_locked(workdir_p, tdir, task_id, phase, manifest_p, state_p)
+        return _evaluate_qa_gate_locked(workdir_p, tdir, task_id, phase, manifest_p, state_p, qa_level=qa_level)
 
 
 def _evaluate_qa_gate_locked(
-    workdir_p: Path, tdir: Path, task_id: str, phase: str, manifest_p: Path, state_p: Path
+    workdir_p: Path, tdir: Path, task_id: str, phase: str, manifest_p: Path, state_p: Path, qa_level: str = "auto"
 ) -> tuple[dict, str, int]:
     manifest = _load_json(manifest_p)
     state = _load_json(state_p)
+    effective_qa_level = state.get("routing_tier", "production") if qa_level == "auto" else qa_level
+    if effective_qa_level not in ("lite", "standard", "production"):
+        effective_qa_level = "production"
     profiles = _load_json(PROFILES_PATH)
     profile_cfg = profiles.get("asset_profiles", {}).get(manifest.get("profile", ""), {})
 
@@ -420,6 +423,11 @@ def _evaluate_qa_gate_locked(
         valid_angles.append(vrec.get("angle", ""))
 
     req_angles = manifest.get("required_visual_angles", [])
+    if effective_qa_level == "lite":
+        req_angles = req_angles[:1]
+    elif effective_qa_level == "standard":
+        core = [a for a in req_angles if a in ("front", "three_quarter")]
+        req_angles = core if core else req_angles[:2]
     for ra in req_angles:
         if not _angle_matches(valid_angles, ra):
             unverified.append(
@@ -510,7 +518,7 @@ def _evaluate_qa_gate_locked(
         unverified.append(
             {
                 "id": "QA_ENGINE_VALIDATION_NOT_EXECUTED",
-                "mandatory": True,
+                "mandatory": effective_qa_level != "lite",
                 "reason": f"Target engine '{manifest.get('engine')}' requires real engine import/validation, but current export maturity is '{exp_maturity}'.",
             }
         )
@@ -761,11 +769,12 @@ def main() -> int:
     parser.add_argument("--workdir", required=True)
     parser.add_argument("--task-id", required=True)
     parser.add_argument("--phase", default="final", choices=["pre_export", "final"])
+    parser.add_argument("--qa-level", default="auto", choices=["auto", "lite", "standard", "production"])
     parser.add_argument("--format", default="json", choices=["json", "markdown"])
     args = parser.parse_args()
 
     try:
-        qa_report, md_text, exit_code = evaluate_qa_gate(args.workdir, args.task_id, phase=args.phase)
+        qa_report, md_text, exit_code = evaluate_qa_gate(args.workdir, args.task_id, phase=args.phase, qa_level=args.qa_level)
     except ValueError as err:
         print(f"Error: {err}", file=sys.stderr)
         return 2
